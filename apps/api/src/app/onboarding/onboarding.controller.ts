@@ -1,4 +1,5 @@
 import type { Response } from "express";
+import createHttpError from "http-errors";
 import { sendSuccess } from "@/helper/response";
 import type { AuthenticatedRequest } from "@/middleware/auth.middleware";
 import type {
@@ -12,6 +13,7 @@ import {
 	getOnboardingStatus,
 	saveEducation,
 	saveProfile,
+	saveProfileAvatar,
 	saveSocialLinks,
 	saveTests,
 } from "./onboarding.service";
@@ -51,6 +53,13 @@ export async function submitSocialLinks(
 ) {
 	await saveSocialLinks(req.user.id, req.body);
 	sendSuccess(res, { currentStep: 4 }, "Social links saved");
+}
+
+export async function submitAvatar(req: AuthenticatedRequest, res: Response) {
+	const file = req.file as (Express.Multer.File & { path: string }) | undefined;
+	if (!file) throw createHttpError.BadRequest("No file uploaded");
+	await saveProfileAvatar(req.user.id, file.path);
+	sendSuccess(res, { avatarUrl: file.path }, "Avatar uploaded");
 }
 
 export async function finishOnboarding(req: AuthenticatedRequest, res: Response) {

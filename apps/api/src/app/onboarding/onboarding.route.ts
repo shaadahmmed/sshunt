@@ -1,10 +1,12 @@
 import { type RequestHandler, Router } from "express";
+import { uploadAvatar as avatarUpload } from "@/lib/multer";
 import { requireAuth } from "@/middleware/auth.middleware";
 import { requirePermission } from "@/middleware/role.middleware";
 import { validate } from "@/middleware/validate.middleware";
 import {
 	finishOnboarding,
 	getStatus,
+	submitAvatar,
 	submitEducation,
 	submitProfile,
 	submitSocialLinks,
@@ -26,6 +28,11 @@ onboardingRouter.use(
 );
 
 onboardingRouter.get("/status", getStatus as RequestHandler);
+onboardingRouter.post(
+	"/avatar",
+	avatarUpload.single("avatar"),
+	submitAvatar as RequestHandler,
+);
 onboardingRouter.post(
 	"/profile",
 	validate(ProfileStepSchema),

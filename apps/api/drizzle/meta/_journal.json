@@ -15,6 +15,13 @@
       "when": 1780908457522,
       "tag": "0001_silly_maginty",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1780926018437,
+      "tag": "0002_lyrical_skullbuster",
+      "breakpoints": true
     }
   ]
 }

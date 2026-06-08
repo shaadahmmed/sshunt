@@ -9,7 +9,7 @@ import { Label } from "#/components/ui/label";
 import { Spinner } from "#/components/ui/spinner";
 import { Textarea } from "#/components/ui/textarea";
 import { authKeys } from "#/queries/auth";
-import { onboardingApi } from "#/queries/onboarding";
+import { onboardingApi, onboardingKeys } from "#/queries/onboarding";
 import type { StepProps } from "#/routes/_protected/onboarding";
 
 interface AgencyDetailsStepProps extends StepProps {
@@ -34,6 +34,7 @@ export function AgencyDetailsStep({
 			await onboardingApi.submitAgencyDetails(payload);
 			await onboardingApi.completeAgency();
 			queryClient.invalidateQueries({ queryKey: authKeys.session });
+			queryClient.invalidateQueries({ queryKey: onboardingKeys.all });
 			onComplete();
 		} catch (err) {
 			toast.error(err instanceof Error ? err.message : "Something went wrong.");

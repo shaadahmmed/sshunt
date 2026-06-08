@@ -131,6 +131,7 @@ export type SocialPlatform =
 	| "other";
 
 export interface ProfileStepPayload {
+	username?: string | null;
 	bio?: string | null;
 	dateOfBirth?: string | null;
 	gender?: GenderValue | null;
@@ -142,6 +143,7 @@ export interface EducationEntry {
 	institution?: string | null;
 	subject?: string | null;
 	gpa?: string | null;
+	gpaOutOf?: 3 | 4 | 5 | 10 | null;
 	passingYear?: number | null;
 	isCurrentlyStudying: boolean;
 }
@@ -178,6 +180,10 @@ export interface AgencyDetailsPayload {
 export interface OnboardingStatus {
 	onboardingCompleted: boolean;
 	currentStep: number;
+	bio?: string | null;
+	dateOfBirth?: string | null;
+	gender?: GenderValue | null;
+	nationality?: string | null;
 }
 
 // ─── Agency ───────────────────────────────────────────────────────────────────

@@ -18,6 +18,7 @@ export const userEducation = pgTable('user_education', {
 	institution: varchar('institution').notNull(),
 	subject: varchar('subject'),
 	gpa: decimal('gpa', { precision: 4, scale: 2 }),
+	gpaOutOf: integer('gpa_out_of'),
 	passingYear: integer('passing_year'),
 	isCurrentlyStudying: boolean('is_currently_studying').notNull().default(false),
 	createdAt: timestamp('created_at').notNull().defaultNow(),

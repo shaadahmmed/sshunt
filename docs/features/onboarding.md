@@ -28,6 +28,7 @@ The profile data from student onboarding feeds the **recommendation engine** —
 ```
 
 On subsequent logins:
+
 - `session.user.onboarding === true` → redirect to `/onboarding` (dropped off mid-flow)
 - `session.user.onboarding === false` → proceed to `/home`
 
@@ -68,23 +69,50 @@ If completed, `profile` contains the full profile object.
 
 ---
 
-#### `POST /api/onboarding/profile`
+#### `POST /api/onboarding/avatar`
 
-Submit Step 0 — Profile fields.
+Upload a profile picture. Fires on file select — separate from the profile form submit.
 
-**Content-Type:** `multipart/form-data` (avatar is an optional file upload)
+**Content-Type:** `multipart/form-data`
+
+**Auth:** `requireAuth` + `requirePermission({ scholarshipApplication: ['create'] })`
 
 **Request fields:**
 
-| Field         | Type   | Required | Notes                                             |
-| ------------- | ------ | -------- | ------------------------------------------------- |
-| `bio`         | string | no       | max 500 chars                                     |
-| `dateOfBirth` | string | no       | ISO date `YYYY-MM-DD`                             |
-| `gender`      | string | no       | `male`, `female`, `other`, `prefer_not_to_say`    |
-| `nationality` | string | no       | Country name                                      |
-| `avatar`      | file   | no       | Uploaded to `scholarship-hunt/users/` on Cloudinary|
+| Field    | Type | Required | Notes                                                  |
+| -------- | ---- | -------- | ------------------------------------------------------ |
+| `avatar` | file | **yes**  | JPEG, PNG, or WebP · max 5 MB · stored in `scholarship-hunt/users/` |
 
-**Response `200`:** `{ message, currentStep: 1 }`
+**Response `200`:**
+
+```json
+{ "data": { "avatarUrl": "https://res.cloudinary.com/..." }, "message": "Avatar uploaded" }
+```
+
+**Errors:**
+
+| Status | Reason |
+| ------ | ------ |
+| `400`  | No file attached |
+| `400`  | Wrong file type |
+
+---
+
+#### `POST /api/onboarding/profile`
+
+Submit Step 0 — Profile fields. **Content-Type:** `application/json`
+
+**Request body:**
+
+| Field         | Type   | Required | Notes                                          |
+| ------------- | ------ | -------- | ---------------------------------------------- |
+| `username`    | string | no       | 3–30 chars · `[a-z0-9_-]` only                |
+| `bio`         | string | no       | max 500 chars                                  |
+| `dateOfBirth` | string | no       | ISO date `YYYY-MM-DD`                          |
+| `gender`      | string | no       | `male`, `female`, `other`, `prefer_not_to_say` |
+| `nationality` | string | no       | Country name                                   |
+
+**Response `200`:** `{ data: { currentStep: 1 }, message }`
 
 ---
 
@@ -266,6 +294,7 @@ export type SocialPlatform =
   | "linkedin" | "github" | "twitter" | "portfolio" | "facebook" | "other"
 
 export interface ProfileStepPayload {
+  username?: string | null      // 3–30 chars, [a-z0-9_-]
   bio?: string | null
   dateOfBirth?: string | null   // ISO date "YYYY-MM-DD"
   gender?: GenderValue | null
@@ -435,12 +464,14 @@ Each blank entry gets a `_uid` from `crypto.randomUUID()` — use this as the Re
 
 #### Step 0 — Profile (all optional)
 
-| Field | Component | Notes |
-| ----- | --------- | ----- |
-| `bio` | `Textarea` min-h-20 | max 500 chars |
+| Field         | Component             | Notes                                                                                               |
+| ------------- | --------------------- | --------------------------------------------------------------------------------------------------- |
+| avatar        | `AvatarUpload`        | Circular button; uploads on file select via `POST /api/onboarding/avatar`; JPEG/PNG/WebP, max 5 MB |
+| `username`    | `Input` with `@` prefix | 3–30 chars, `[a-z0-9_-]` · forced lowercase on keystroke                                        |
+| `bio`         | `Textarea` min-h-20   | max 500 chars                                                                                       |
 | `dateOfBirth` | `Popover` + `Calendar` | mode="single", `captionLayout="dropdown"`, fromYear=1950, toYear=current−5; stored as `"YYYY-MM-DD"` |
-| `gender` | `Select` | male / female / other / prefer_not_to_say |
-| `nationality` | `Input` | free text |
+| `gender`      | `Select`              | male / female / other / prefer_not_to_say                                                           |
+| `nationality` | `Input`               | free text                                                                                           |
 
 #### Step 1 — Education (at least one entry required)
 
@@ -616,12 +647,13 @@ Navigate after ~800ms so the animation completes: `setDone(true); setTimeout(() 
 
 | Endpoint | Method | Auth | Body | Response |
 | -------- | ------ | ---- | ---- | -------- |
-| `/api/onboarding/status` | GET | requireAuth | — | `{ onboarding: boolean, currentStep: number }` |
-| `/api/onboarding/profile` | POST | requireAuth | `ProfileStepPayload` | `{ message, currentStep: 1 }` |
-| `/api/onboarding/education` | POST | requireAuth | `{ entries: EducationEntry[] }` | `{ message, currentStep: 2 }` |
-| `/api/onboarding/test` | POST | requireAuth | `{ entries: TestEntry[] }` | `{ message, currentStep: 3 }` |
-| `/api/onboarding/social-links` | POST | requireAuth | `{ entries: SocialLinkEntry[] }` | `{ message, currentStep: 4 }` |
-| `/api/onboarding/complete` | POST | requireAuth | — | `{ message, onboarding: false }` |
+| `/api/onboarding/status` | GET | requireAuth | — | `{ data: { onboardingCompleted, currentStep } }` |
+| `/api/onboarding/avatar` | POST | requireAuth | `multipart/form-data` — `avatar` file | `{ data: { avatarUrl } }` |
+| `/api/onboarding/profile` | POST | requireAuth | `ProfileStepPayload` (JSON) | `{ data: { currentStep: 1 } }` |
+| `/api/onboarding/education` | POST | requireAuth | `{ entries: EducationEntry[] }` | `{ data: { currentStep: 2 } }` |
+| `/api/onboarding/test` | POST | requireAuth | `{ entries: TestEntry[] }` | `{ data: { currentStep: 3 } }` |
+| `/api/onboarding/social-links` | POST | requireAuth | `{ entries: SocialLinkEntry[] }` | `{ data: { currentStep: 4 } }` |
+| `/api/onboarding/complete` | POST | requireAuth | — | `{ data: { onboardingCompleted: true } }` |
 | `/api/agency-onboarding/status` | GET | requireAuth | — | `{ onboarding: boolean, currentStep: number }` |
 | `/api/agency-onboarding/info` | POST | requireAuth | `AgencyInfoPayload` | `{ message, currentStep: 1 }` |
 | `/api/agency-onboarding/details` | POST | requireAuth | `AgencyDetailsPayload` | `{ message, currentStep: 2 }` |

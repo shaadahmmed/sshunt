@@ -1,9 +1,19 @@
+import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, PlusCircle, Trash2 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "#/components/ui/button";
 import { Checkbox } from "#/components/ui/checkbox";
+import {
+	Combobox,
+	ComboboxCollection,
+	ComboboxContent,
+	ComboboxEmpty,
+	ComboboxInput,
+	ComboboxItem,
+	ComboboxList,
+} from "#/components/ui/combobox";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import {
@@ -17,6 +27,7 @@ import { Spinner } from "#/components/ui/spinner";
 import type { EducationLevel } from "#/lib/types";
 import { cn } from "#/lib/utils";
 import { onboardingApi } from "#/queries/onboarding";
+import { universitiesQueries } from "#/queries/universities";
 import type { StepProps } from "#/routes/_protected/onboarding";
 
 const EDUCATION_LEVELS: { value: EducationLevel; label: string }[] = [
@@ -35,6 +46,7 @@ interface EntryLocal {
 	institution: string;
 	subject: string;
 	gpa: string;
+	gpaOutOf: 3 | 4 | 5 | 10 | null;
 	passingYear: string;
 	isCurrentlyStudying: boolean;
 }
@@ -45,9 +57,98 @@ const blank = (): EntryLocal => ({
 	institution: "",
 	subject: "",
 	gpa: "",
+	gpaOutOf: null,
 	passingYear: "",
 	isCurrentlyStudying: false,
 });
+
+// ─── Institution combobox with live Hipolabs search ──────────────────────────
+
+interface InstitutionComboboxProps {
+	value: string;
+	onChange: (value: string) => void;
+	hasError?: boolean;
+}
+
+function InstitutionCombobox({ value, onChange, hasError }: InstitutionComboboxProps) {
+	const [inputSearch, setInputSearch] = useState(value);
+	const [debouncedSearch, setDebouncedSearch] = useState(value);
+
+	useEffect(() => {
+		const t = setTimeout(() => setDebouncedSearch(inputSearch), 400);
+		return () => clearTimeout(t);
+	}, [inputSearch]);
+
+	const { data: results = [], isFetching } = useQuery(
+		universitiesQueries.search(debouncedSearch),
+	);
+
+	const names = results.map((u) => u.name);
+	const metaByName = new Map(
+		results.map((u) => [u.name, { country: u.country, state: u["state-province"] }]),
+	);
+
+	return (
+		<Combobox
+			value={value || null}
+			onValueChange={(v) => onChange(v ?? "")}
+			onInputValueChange={(inputVal) => {
+				setInputSearch(inputVal);
+				onChange(inputVal);
+			}}
+			items={names}
+			autoHighlight
+		>
+			<ComboboxInput
+				placeholder="Search or type institution…"
+				showTrigger={false}
+				showClear
+				autoComplete="off"
+				className={cn(
+					"w-full",
+					hasError && "border-destructive focus-visible:ring-destructive/20",
+				)}
+			/>
+			<ComboboxContent>
+				<ComboboxList>
+					{isFetching && (
+						<div className="flex items-center gap-2 px-3 py-2 text-muted-foreground text-xs">
+							<Spinner className="size-3" />
+							<span>Searching…</span>
+						</div>
+					)}
+					<ComboboxEmpty>
+						{debouncedSearch.trim().length < 2
+							? "Type 2+ characters to search"
+							: "No universities found"}
+					</ComboboxEmpty>
+					<ComboboxCollection>
+						{(name: string) => {
+							const meta = metaByName.get(name);
+							const location = [meta?.state, meta?.country]
+								.filter(Boolean)
+								.join(", ");
+							return (
+								<ComboboxItem key={name} value={name}>
+									<div className="flex flex-col gap-0.5">
+										<span>{name}</span>
+										{location && (
+											<span className="text-muted-foreground text-xs leading-none">
+												{location}
+											</span>
+										)}
+									</div>
+								</ComboboxItem>
+							);
+						}}
+					</ComboboxCollection>
+				</ComboboxList>
+			</ComboboxContent>
+		</Combobox>
+	);
+}
+
+// ─── Step ─────────────────────────────────────────────────────────────────────
 
 export function EducationStep({ goForward, goBack }: StepProps) {
 	const [entries, setEntries] = useState<EntryLocal[]>([blank()]);
@@ -149,17 +250,10 @@ export function EducationStep({ goForward, goBack }: StepProps) {
 							<Label>
 								Institution <span className="text-destructive">*</span>
 							</Label>
-							<Input
+							<InstitutionCombobox
 								value={entry.institution}
-								onChange={(e) =>
-									update(entry._uid, { institution: e.target.value })
-								}
-								placeholder="e.g. University of Dhaka"
-								className={cn(
-									attempted &&
-										!entry.institution.trim() &&
-										"border-destructive focus-visible:ring-destructive/20",
-								)}
+								onChange={(v) => update(entry._uid, { institution: v })}
+								hasError={attempted && !entry.institution.trim()}
 							/>
 							{attempted && !entry.institution.trim() && (
 								<p className="text-destructive text-xs">Required</p>
@@ -178,7 +272,7 @@ export function EducationStep({ goForward, goBack }: StepProps) {
 							/>
 						</div>
 
-						<div className="grid grid-cols-2 gap-3">
+						<div className="grid grid-cols-3 gap-3">
 							{/* GPA */}
 							<div className="space-y-1.5">
 								<Label>GPA</Label>
@@ -186,11 +280,33 @@ export function EducationStep({ goForward, goBack }: StepProps) {
 									type="number"
 									step="0.01"
 									min="0"
-									max="5"
+									max="10"
 									value={entry.gpa}
 									onChange={(e) => update(entry._uid, { gpa: e.target.value })}
 									placeholder="e.g. 3.85"
 								/>
+							</div>
+
+							{/* Out of */}
+							<div className="space-y-1.5">
+								<Label>Out of</Label>
+								<Select
+									value={entry.gpaOutOf != null ? String(entry.gpaOutOf) : undefined}
+									onValueChange={(v) =>
+										update(entry._uid, { gpaOutOf: Number(v) as 3 | 4 | 5 | 10 })
+									}
+								>
+									<SelectTrigger className="w-full">
+										<SelectValue placeholder="Scale" />
+									</SelectTrigger>
+									<SelectContent>
+										{([3, 4, 5, 10] as const).map((n) => (
+											<SelectItem key={n} value={String(n)}>
+												{n}
+											</SelectItem>
+										))}
+									</SelectContent>
+								</Select>
 							</div>
 
 							{/* Passing year */}

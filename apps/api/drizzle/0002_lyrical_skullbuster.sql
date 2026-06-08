@@ -1,0 +1,1 @@
+ALTER TABLE "user_education" ADD COLUMN "gpa_out_of" integer;

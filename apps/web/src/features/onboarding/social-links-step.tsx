@@ -17,7 +17,7 @@ import { Spinner } from "#/components/ui/spinner";
 import type { SocialPlatform } from "#/lib/types";
 import { cn } from "#/lib/utils";
 import { authKeys } from "#/queries/auth";
-import { onboardingApi } from "#/queries/onboarding";
+import { onboardingApi, onboardingKeys } from "#/queries/onboarding";
 import type { StepProps } from "#/routes/_protected/onboarding";
 
 const PLATFORMS: { value: SocialPlatform; label: string }[] = [
@@ -69,6 +69,7 @@ export function SocialLinksStep({ goBack, onComplete }: SocialLinksStepProps) {
 			});
 			await onboardingApi.completeStudent();
 			queryClient.invalidateQueries({ queryKey: authKeys.session });
+			queryClient.invalidateQueries({ queryKey: onboardingKeys.all });
 			onComplete();
 		} catch (err) {
 			toast.error(err instanceof Error ? err.message : "Something went wrong.");

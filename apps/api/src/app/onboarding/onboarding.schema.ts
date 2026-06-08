@@ -1,6 +1,13 @@
 import z from "zod";
 
 export const ProfileStepSchema = z.object({
+	username: z
+		.string()
+		.min(3, "Must be at least 3 characters")
+		.max(30, "Must be under 30 characters")
+		.regex(/^[a-z0-9_-]+$/, "Lowercase letters, numbers, _ and - only")
+		.nullish()
+		.or(z.literal("")),
 	bio: z.string().max(500).nullish(),
 	dateOfBirth: z.string().nullish(),
 	gender: z
@@ -29,6 +36,7 @@ const EducationEntrySchema = z.object({
 		.regex(/^\d+(\.\d{1,2})?$/, "Enter a valid GPA")
 		.nullish()
 		.or(z.literal("")),
+	gpaOutOf: z.union([z.literal(3), z.literal(4), z.literal(5), z.literal(10)]).nullish(),
 	passingYear: z.number().int().min(1950).max(2040).nullish(),
 	isCurrentlyStudying: z.boolean().default(false),
 });

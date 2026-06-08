@@ -28,6 +28,16 @@ export const onboardingApi = {
 	getStudentStatus: (): Promise<OnboardingStatus> =>
 		axios
 			.get(`${base}/api/onboarding/status`, { withCredentials: true })
+			.then((r) => r.data.data),
+
+	uploadAvatar: (
+		formData: FormData,
+	): Promise<{ data: { avatarUrl: string }; message: string }> =>
+		axios
+			.post(`${base}/api/onboarding/avatar`, formData, {
+				withCredentials: true,
+				headers: { "Content-Type": "multipart/form-data" },
+			})
 			.then((r) => r.data),
 
 	submitProfile: (
@@ -69,7 +79,7 @@ export const onboardingApi = {
 	getAgencyStatus: (): Promise<OnboardingStatus> =>
 		axios
 			.get(`${base}/api/agency-onboarding/status`, { withCredentials: true })
-			.then((r) => r.data),
+			.then((r) => r.data.data),
 
 	submitAgencyInfo: (
 		data: AgencyInfoPayload,
@@ -106,11 +116,13 @@ export const onboardingQueries = {
 		queryOptions({
 			queryKey: onboardingKeys.studentStatus(),
 			queryFn: () => onboardingApi.getStudentStatus(),
+			staleTime: 0,
 		}),
 
 	agencyStatus: () =>
 		queryOptions({
 			queryKey: onboardingKeys.agencyStatus(),
 			queryFn: () => onboardingApi.getAgencyStatus(),
+			staleTime: 0,
 		}),
 };

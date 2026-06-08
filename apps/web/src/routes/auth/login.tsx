@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { ArrowRight, CheckCircle2, GraduationCap } from "lucide-react";
 import { AnimatePresence, motion, useAnimationControls } from "motion/react";
 import { toast } from "sonner";
@@ -9,6 +9,7 @@ import { Separator } from "#/components/ui/separator";
 import { Spinner } from "#/components/ui/spinner";
 import { useAppForm } from "#/hooks/form/form-hook";
 import { authClient } from "#/lib/auth-client";
+import { authKeys } from "#/queries/auth";
 import { SocialLogin } from "./-social-login";
 
 export const Route = createFileRoute("/auth/login")({
@@ -33,46 +34,64 @@ const stats = [
 ];
 
 function LoginPage() {
-	const navigate = useNavigate();
+	const router = useRouter();
 	const controls = useAnimationControls();
+
+	function clearSessionAndNavigate(onboardingCompleted: boolean) {
+		router.options.context.queryClient.removeQueries({ queryKey: authKeys.session });
+		router.navigate({ to: onboardingCompleted ? "/home" : "/onboarding" });
+	}
 
 	const form = useAppForm({
 		defaultValues: { identifier: "", password: "" },
 		validators: { onChange: loginSchema },
 		onSubmit: async ({ value }) => {
 			const isEmail = value.identifier.includes("@");
-			const { data, error } = isEmail
-				? await authClient.signIn.email({
-						email: value.identifier,
-						password: value.password,
-					})
-				: await authClient.signIn.username({
-						username: value.identifier,
-						password: value.password,
-					});
-
-			if (error) {
-				if (error.status === 403) {
-					toast.info("Please verify your email first — check your inbox.");
-					navigate({ to: "/auth/verify-email" as string });
-					return;
-				}
-				toast.error(error.message ?? "Something went wrong");
-				controls.start({
-					x: [0, -8, 8, -6, 6, -3, 3, 0],
-					transition: { duration: 0.45 },
-				});
-				return;
-			}
-
-			const user = data?.user;
-			if (!user) return;
-
-			if (user.onboarding) {
-				navigate({ to: "/onboarding" as string });
-			} else {
-				navigate({ to: "/home" as string });
-			}
+			isEmail
+				? await authClient.signIn.email(
+						{
+							email: value.identifier,
+							password: value.password,
+						},
+						{
+							onSuccess: ({ data }) => {
+								clearSessionAndNavigate(data?.user.onboardingCompleted ?? false);
+							},
+							onError: ({ error }) => {
+								if (error.status === 403) {
+									toast.info(
+										"Please verify your email first — check your inbox.",
+									);
+									router.navigate({ to: "/auth/verify-email" });
+									return;
+								}
+								toast.error(error.message ?? "Something went wrong");
+								controls.start({
+									x: [0, -8, 8, -6, 6, -3, 3, 0],
+									transition: { duration: 0.45 },
+								});
+								return;
+							},
+						},
+					)
+				: await authClient.signIn.username(
+						{
+							username: value.identifier,
+							password: value.password,
+						},
+						{
+							onSuccess: ({ data }) => {
+								clearSessionAndNavigate(data?.user.onboardingCompleted ?? false);
+							},
+							onError: ({ error }) => {
+								toast.error(error.message ?? "Something went wrong");
+								controls.start({
+									x: [0, -8, 8, -6, 6, -3, 3, 0],
+									transition: { duration: 0.45 },
+								});
+							},
+						},
+					);
 		},
 	});
 

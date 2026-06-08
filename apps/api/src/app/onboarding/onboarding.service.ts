@@ -17,13 +17,23 @@ export async function getOnboardingStatus(userId: string) {
 		.select({
 			onboardingCompleted: user.onboardingCompleted,
 			currentStep: user.onboardingStep,
+			bio: userProfiles.bio,
+			dateOfBirth: userProfiles.dateOfBirth,
+			gender: userProfiles.gender,
+			nationality: userProfiles.nationality,
 		})
 		.from(user)
+		.leftJoin(userProfiles, eq(userProfiles.userId, user.id))
 		.where(eq(user.id, userId));
 	return row;
 }
 
 export async function saveProfile(userId: string, data: ProfileStepType) {
+	const username = data.username && data.username !== "" ? data.username : undefined;
+	const userUpdate = username
+		? { onboardingStep: 1, username, displayUsername: username }
+		: { onboardingStep: 1 };
+
 	await Promise.all([
 		db
 			.insert(userProfiles)
@@ -44,11 +54,12 @@ export async function saveProfile(userId: string, data: ProfileStepType) {
 					updatedAt: new Date(),
 				},
 			}),
-		db
-			.update(user)
-			.set({ onboardingStep: 1 })
-			.where(eq(user.id, userId)),
+		db.update(user).set(userUpdate).where(eq(user.id, userId)),
 	]);
+}
+
+export async function saveProfileAvatar(userId: string, imageUrl: string) {
+	await db.update(user).set({ image: imageUrl }).where(eq(user.id, userId));
 }
 
 export async function saveEducation(userId: string, { entries }: EducationStepType) {
@@ -62,6 +73,7 @@ export async function saveEducation(userId: string, { entries }: EducationStepTy
 					institution: e.institution,
 					subject: e.subject ?? null,
 					gpa: e.gpa && e.gpa !== "" ? e.gpa : null,
+					gpaOutOf: e.gpaOutOf ?? null,
 					passingYear: e.passingYear ?? null,
 					isCurrentlyStudying: e.isCurrentlyStudying,
 				})),
