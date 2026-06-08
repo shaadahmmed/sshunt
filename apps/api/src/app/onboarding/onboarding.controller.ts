@@ -55,5 +55,5 @@ export async function submitSocialLinks(
 
 export async function finishOnboarding(req: AuthenticatedRequest, res: Response) {
 	await completeOnboarding(req.user.id);
-	sendSuccess(res, { onboarding: false }, "Onboarding complete");
+	sendSuccess(res, { onboardingCompleted: true }, "Onboarding complete");
 }

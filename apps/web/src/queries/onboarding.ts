@@ -60,7 +60,7 @@ export const onboardingApi = {
 			})
 			.then((r) => r.data),
 
-	completeStudent: (): Promise<{ message: string; onboarding: false }> =>
+	completeStudent: (): Promise<{ message: string; onboardingCompleted: true }> =>
 		axios
 			.post(`${base}/api/onboarding/complete`, {}, { withCredentials: true })
 			.then((r) => r.data),
@@ -89,7 +89,7 @@ export const onboardingApi = {
 			})
 			.then((r) => r.data),
 
-	completeAgency: (): Promise<{ message: string; onboarding: false }> =>
+	completeAgency: (): Promise<{ message: string; onboardingCompleted: true }> =>
 		axios
 			.post(
 				`${base}/api/agency-onboarding/complete`,

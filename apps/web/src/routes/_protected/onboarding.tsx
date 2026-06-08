@@ -17,7 +17,7 @@ export const Route = createFileRoute("/_protected/onboarding")({
 		);
 		const session = result?.data;
 		if (!session) throw redirect({ to: "/auth/login" });
-		if (!session.user.onboarding) throw redirect({ to: "/home" as string });
+		if (session.user.onboardingCompleted) throw redirect({ to: "/home" as string });
 	},
 	loader: ({ context }) =>
 		context.queryClient.ensureQueryData(onboardingQueries.studentStatus()),

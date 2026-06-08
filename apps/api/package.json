@@ -1,6 +1,6 @@
 {
   "name": "api",
-  "version": "0.9.0",
+  "version": "0.9.3",
   "description": "",
   "main": "server.js",
   "type": "module",
@@ -12,7 +12,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
-    "auth:generate": "pnpm dlx auth@latest generate --output ./src/db/auth-schema.ts",
+    "auth:generate": "pnpm dlx auth@latest generate --output ./src/db/schema/auth.ts",
     "docker:up": "docker compose up -d",
     "email": "email dev --port 3001 --dir ./emails"
   },

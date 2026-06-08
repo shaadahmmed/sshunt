@@ -11,9 +11,11 @@ import { authQueries } from "#/queries/auth";
 // Routes that bypass the shell (full-screen flows)
 const SHELL_EXCLUDED = ["/onboarding", "/agency-onboarding"];
 
+const ONBOARDING_PATHS = ["/onboarding", "/agency-onboarding"];
+
 export const Route = createFileRoute("/_protected")({
 	ssr: false,
-	beforeLoad: async ({ context }) => {
+	beforeLoad: async ({ context, location }) => {
 		const result = await context.queryClient.ensureQueryData(
 			authQueries.session(),
 		);
@@ -21,6 +23,11 @@ export const Route = createFileRoute("/_protected")({
 		if (!session) throw redirect({ to: "/auth/login" });
 		if (!session.user.emailVerified)
 			throw redirect({ to: "/auth/verify-email" });
+		const onOnboardingRoute = ONBOARDING_PATHS.some((p) =>
+			location.pathname.startsWith(p),
+		);
+		if (!session.user.onboardingCompleted && !onOnboardingRoute)
+			throw redirect({ to: "/onboarding" });
 	},
 	component: ProtectedLayout,
 });

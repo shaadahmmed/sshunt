@@ -16,21 +16,9 @@ export const authClient = createAuthClient({
 		organizationClient(),
 		inferAdditionalFields({
 			user: {
-				onboarding: {
+				onboardingCompleted: {
 					type: "boolean",
-					defaultValue: true,
-				},
-				bio: {
-					type: "string",
-				},
-				dateOfBirth: {
-					type: "string",
-				},
-				gender: {
-					type: "string",
-				},
-				nationality: {
-					type: "string",
+					defaultValue: false,
 				},
 			},
 		}),

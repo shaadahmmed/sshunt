@@ -1,0 +1,1 @@
+ALTER TABLE "user" ADD COLUMN "onboarding_step" integer DEFAULT 0 NOT NULL;

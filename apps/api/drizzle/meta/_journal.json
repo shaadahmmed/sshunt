@@ -5,36 +5,15 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1780287185917,
-      "tag": "0000_peaceful_wendigo",
+      "when": 1780907029289,
+      "tag": "0000_ambitious_famine",
       "breakpoints": true
     },
     {
       "idx": 1,
       "version": "7",
-      "when": 1780292958661,
-      "tag": "0001_conscious_stick",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1780293102252,
-      "tag": "0002_heavy_hellfire_club",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "7",
-      "when": 1780338023737,
-      "tag": "0003_past_mach_iv",
-      "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "7",
-      "when": 1780675841874,
-      "tag": "0004_useful_iron_fist",
+      "when": 1780908457522,
+      "tag": "0001_silly_maginty",
       "breakpoints": true
     }
   ]

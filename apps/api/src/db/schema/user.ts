@@ -41,7 +41,6 @@ export const userProfiles = pgTable('user_profiles', {
 	fieldOfStudy: varchar('field_of_study'),
 	bio: text('bio'),
 	isAlumni: boolean('is_alumni').notNull().default(false),
-	onboardingCompleted: boolean('onboarding_completed').notNull().default(false),
 	createdAt: timestamp('created_at').notNull().defaultNow(),
 	updatedAt: timestamp('updated_at')
 		.notNull()

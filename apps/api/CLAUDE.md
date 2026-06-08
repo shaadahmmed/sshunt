@@ -49,6 +49,7 @@ pnpm start          # run compiled output
 pnpm db:generate    # generate Drizzle migrations from schema changes
 pnpm db:migrate     # apply pending migrations
 pnpm db:studio      # open Drizzle Studio (DB GUI)
+pnpm auth:generate  # regenerate src/db/schema/auth.ts from the better-auth config
 pnpm docker:up      # start local Postgres + Redis via Docker Compose
 
 pnpm email          # preview React Email templates → http://localhost:3001
@@ -315,6 +316,7 @@ For lists:
 - **Timestamps:** Every table has `created_at` and `updated_at` (auto-managed).
 - **Soft deletes:** Agencies, scholarships, applications, and messages use `deleted_at` (nullable timestamp) instead of hard deletes. Query with `where(isNull(table.deletedAt))` by default.
 - **Schema files:** One file per domain in `src/db/schema/`. All exported from `src/db/schema/index.ts`.
+- **Auth schema:** `src/db/schema/auth.ts` is the Drizzle schema for all better-auth tables (`user`, `session`, `account`, etc.). Run `pnpm auth:generate` whenever auth plugins change — it overwrites this file from the live better-auth config. Drizzle migrations read from this file, not from any separate generated file.
 - **DB schema is being designed from scratch** based on `docs/` — do not treat existing schema files as final.
 
 ---

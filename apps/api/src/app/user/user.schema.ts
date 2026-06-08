@@ -9,7 +9,6 @@ export const UserProfileUpdateSchema = createInsertSchema(userProfiles).omit({
 	id: true,
 	userId: true,
 	isAlumni: true,
-	onboardingCompleted: true,
 	createdAt: true,
 	updatedAt: true,
 });

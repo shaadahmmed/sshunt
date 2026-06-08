@@ -128,14 +128,26 @@ Dependabot runs weekly (Monday) to update npm packages and GitHub Actions versio
 
 Use these skills proactively — don't wait for the user to ask.
 
+### Session management (JSM)
+
+Run these at session boundaries — every time, no exceptions.
+
+| When                                              | Skill               |
+| ------------------------------------------------- | ------------------- |
+| Start of any session that continues previous work | `/remember restore` |
+| End of any session where real work happened       | `/remember save`    |
+
 ### Always
 
-| When                                            | Skill                |
-| ----------------------------------------------- | -------------------- |
-| Reviewing a diff or before marking work done    | `/code-review`       |
-| Touching auth routes, permissions, or env vars  | `/security-review`   |
-| After implementing a feature (cleanup pass)     | `/simplify`          |
-| Modifying `.github/workflows/`                  | `/github-actions`    |
+| When                                                                   | Skill                |
+| ---------------------------------------------------------------------- | -------------------- |
+| Before any feature that touches multiple systems or is hard to reverse | `/architect`         |
+| After completing a feature — plan vs. implementation check             | `/review`            |
+| Same problem persists after one corrective prompt                      | `/recover`           |
+| Reviewing a diff or before marking work done                           | `/code-review`       |
+| Touching auth routes, permissions, or env vars                         | `/security-review`   |
+| After implementing a feature (cleanup pass)                            | `/simplify`          |
+| Modifying `.github/workflows/`                                         | `/github-actions`    |
 
 ### Web app (`apps/web/`)
 
@@ -147,6 +159,7 @@ Use these skills proactively — don't wait for the user to ask.
 | Managing client-side state                      | `/tanstack-store`      |
 | Working on SSR or server functions              | `/tanstack-start`      |
 | Building a new page or component UI             | `/ui-ux-pro-max`       |
+| After building any new page or component        | `/imprint`             |
 | Adding animations or transitions                | `/motion-framer`       |
 | Working on auth flows (login, signup, session)  | `/better-auth-best-practices` |
 

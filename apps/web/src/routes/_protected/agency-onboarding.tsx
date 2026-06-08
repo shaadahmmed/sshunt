@@ -16,7 +16,7 @@ export const Route = createFileRoute("/_protected/agency-onboarding")({
 		);
 		const session = result?.data;
 		if (!session) throw redirect({ to: "/auth/login" });
-		if (!session.user.onboarding)
+		if (session.user.onboardingCompleted)
 			throw redirect({ to: "/agency/dashboard" as string });
 	},
 	loader: ({ context }) =>

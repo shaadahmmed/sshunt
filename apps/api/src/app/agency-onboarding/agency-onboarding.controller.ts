@@ -32,5 +32,5 @@ export async function submitDetails(
 
 export async function finishOnboarding(req: AuthenticatedRequest, res: Response) {
 	await completeAgencyOnboarding(req.user.id);
-	sendSuccess(res, { onboarding: false }, "Onboarding complete");
+	sendSuccess(res, { onboardingCompleted: true }, "Onboarding complete");
 }

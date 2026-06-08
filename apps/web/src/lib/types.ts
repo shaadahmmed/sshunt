@@ -176,7 +176,7 @@ export interface AgencyDetailsPayload {
 }
 
 export interface OnboardingStatus {
-	onboarding: boolean;
+	onboardingCompleted: boolean;
 	currentStep: number;
 }
 

@@ -1,5 +1,5 @@
 import { createId } from "@paralleldrive/cuid2";
-import { eq, sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import createHttpError from "http-errors";
 import db from "@/db";
 import { agencies } from "@/db/schema/agency";
@@ -8,7 +8,10 @@ import type { AgencyDetailsType, AgencyInfoType } from "./agency-onboarding.sche
 
 export async function getAgencyOnboardingStatus(userId: string) {
 	const [row] = await db
-		.select({ onboarding: user.onboarding, currentStep: user.currentStep })
+		.select({
+			onboardingCompleted: user.onboardingCompleted,
+			currentStep: user.onboardingStep,
+		})
 		.from(user)
 		.where(eq(user.id, userId));
 	return row;
@@ -71,7 +74,7 @@ export async function saveAgencyInfo(userId: string, data: AgencyInfoType) {
 			});
 	});
 
-	await advanceStep(userId, 1);
+	await db.update(user).set({ onboardingStep: 1 }).where(eq(user.id, userId));
 }
 
 export async function saveAgencyDetails(userId: string, data: AgencyDetailsType) {
@@ -86,25 +89,19 @@ export async function saveAgencyDetails(userId: string, data: AgencyDetailsType)
 		throw createHttpError(400, "Complete agency info step first");
 	}
 
-	await db
-		.update(agencies)
-		.set({
-			bio: data.bio ?? null,
-			licenseNumber: data.licenseNumber ?? null,
-			updatedAt: new Date(),
-		})
-		.where(eq(agencies.orgId, membership.organizationId));
-
-	await advanceStep(userId, 2);
+	await Promise.all([
+		db
+			.update(agencies)
+			.set({
+				bio: data.bio ?? null,
+				licenseNumber: data.licenseNumber ?? null,
+				updatedAt: new Date(),
+			})
+			.where(eq(agencies.orgId, membership.organizationId)),
+		db.update(user).set({ onboardingStep: 2 }).where(eq(user.id, userId)),
+	]);
 }
 
 export async function completeAgencyOnboarding(userId: string) {
-	await db.update(user).set({ onboarding: false }).where(eq(user.id, userId));
-}
-
-async function advanceStep(userId: string, toStep: number) {
-	await db
-		.update(user)
-		.set({ currentStep: sql`GREATEST(${user.currentStep}, ${toStep})` })
-		.where(eq(user.id, userId));
+	await db.update(user).set({ onboardingCompleted: true }).where(eq(user.id, userId));
 }
