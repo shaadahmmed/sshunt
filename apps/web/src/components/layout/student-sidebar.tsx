@@ -12,6 +12,7 @@ import { motion } from "motion/react";
 import { NotificationBell } from "#/components/layout/notification-bell";
 import { authClient } from "#/lib/auth-client";
 import { cn } from "#/lib/utils";
+import { authKeys } from "#/queries/auth";
 
 const NAV = [
 	{
@@ -70,6 +71,7 @@ export function StudentSidebar() {
 
 	async function handleSignOut() {
 		await authClient.signOut();
+		router.options.context.queryClient.removeQueries({ queryKey: authKeys.session });
 		router.navigate({ to: "/" });
 	}
 

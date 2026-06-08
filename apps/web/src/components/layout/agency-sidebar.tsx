@@ -12,6 +12,7 @@ import { motion } from "motion/react";
 import { authClient } from "#/lib/auth-client";
 import type { AgencyProfile } from "#/lib/types";
 import { cn } from "#/lib/utils";
+import { authKeys } from "#/queries/auth";
 
 interface AgencySidebarProps {
 	profile: AgencyProfile;
@@ -72,6 +73,7 @@ export function AgencySidebar({ profile }: AgencySidebarProps) {
 
 	async function handleSignOut() {
 		await authClient.signOut();
+		router.options.context.queryClient.removeQueries({ queryKey: authKeys.session });
 		router.navigate({ to: "/" });
 	}
 

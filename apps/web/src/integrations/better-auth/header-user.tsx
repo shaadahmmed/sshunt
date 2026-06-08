@@ -1,5 +1,6 @@
 import { Link, useRouter } from "@tanstack/react-router";
 import { authClient } from "#/lib/auth-client";
+import { authKeys } from "#/queries/auth";
 
 export default function BetterAuthHeader() {
 	const router = useRouter();
@@ -27,6 +28,7 @@ export default function BetterAuthHeader() {
 					type="button"
 					onClick={async () => {
 						await authClient.signOut();
+						router.options.context.queryClient.removeQueries({ queryKey: authKeys.session });
 						router.navigate({ to: "/auth/login", replace: true });
 					}}
 					className="h-9 flex-1 border border-neutral-300 bg-white px-4 font-medium text-neutral-900 text-sm transition-colors hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-50 dark:hover:bg-neutral-800"
