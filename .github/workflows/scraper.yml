@@ -1,0 +1,30 @@
+name: Scraper Cron
+
+on:
+  schedule:
+    # Runs at 00:00 UTC daily (06:00 Bangladesh Standard Time)
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+
+jobs:
+  trigger:
+    name: Trigger scraper jobs
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Enqueue active scraper sources
+        run: |
+          response=$(curl -s -o /dev/null -w "%{http_code}" \
+            -X POST "${{ secrets.BACKEND_URL }}/api/scraper/run" \
+            -H "Authorization: Bearer ${{ secrets.SCRAPER_SECRET }}" \
+            -H "Content-Type: application/json")
+
+          echo "Response status: $response"
+
+          if [ "$response" != "200" ]; then
+            echo "Scraper trigger failed with HTTP $response"
+            exit 1
+          fi
+
+          echo "Scraper jobs enqueued successfully"

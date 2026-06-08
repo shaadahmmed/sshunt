@@ -1,0 +1,14 @@
+# Default owner for everything not matched below
+*                               @your-github-username
+
+# API — backend changes require backend review
+apps/api/                       @your-github-username
+
+# Web — frontend changes require frontend review
+apps/web/                       @your-github-username
+
+# Shared packages — require both sides to sign off
+packages/                       @your-github-username
+
+# CI/CD — require review on any pipeline changes
+.github/                        @your-github-username

@@ -1,0 +1,28 @@
+{
+  "name": "scholarship-hunt",
+  "private": true,
+  "scripts": {
+    "dev": "turbo dev",
+    "build": "turbo build",
+    "check": "turbo check",
+    "dev:api": "pnpm --filter api dev",
+    "dev:web": "pnpm --filter web dev",
+    "docker:up": "docker compose -f apps/api/compose.yml up -d",
+    "docker:run": "docker compose -f compose.run.yml up --build"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.4.13",
+    "turbo": "latest"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "bcrypt",
+      "esbuild",
+      "lightningcss",
+      "msgpackr-extract",
+      "sharp",
+      "workerd"
+    ]
+  },
+  "packageManager": "pnpm@10.33.2+sha512.a90faf6feeab71ad6c6e57f94e0fe1a12f5dcc22cd754db40ae9593eb6a3e0b6b12e3540218bb37ae083404b1f2ce6db2a4121e979829b4aff94b99f49da1cf8"
+}

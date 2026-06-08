@@ -1,0 +1,48 @@
+# Dependencies - never copy, always install inside Docker
+node_modules
+**/node_modules
+
+# Git
+.git
+.gitignore
+
+# Env files - must never leak into images
+.env
+**/.env
+**/.env.*
+!**/.env.example
+
+# Build outputs - built inside Docker from source
+dist
+**/dist
+.output
+**/.output
+.nitro
+**/.nitro
+
+# Turbo cache
+.turbo
+**/.turbo
+
+# Logs
+*.log
+**/logs
+
+# Tests
+coverage
+**/coverage
+**/__tests__
+**/*.test.ts
+**/*.spec.ts
+
+# Wrangler / Cloudflare
+.wrangler
+**/.wrangler
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode
+.idea

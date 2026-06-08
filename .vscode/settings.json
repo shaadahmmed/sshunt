@@ -1,0 +1,60 @@
+{
+	// Use the workspace-installed TypeScript, not VS Code's bundled one
+	"typescript.tsdk": "./node_modules/typescript/lib",
+	"typescript.enablePromptUseWorkspaceTsdk": true,
+
+	// pnpm as the package manager for npm script lens
+	"npm.packageManager": "pnpm",
+
+	// Biome as the default formatter for all relevant file types
+	"[javascript]": { "editor.defaultFormatter": "biomejs.biome" },
+	"[javascriptreact]": { "editor.defaultFormatter": "biomejs.biome" },
+	"[typescript]": { "editor.defaultFormatter": "biomejs.biome" },
+	"[typescriptreact]": { "editor.defaultFormatter": "biomejs.biome" },
+	"[json]": { "editor.defaultFormatter": "biomejs.biome" },
+	"[jsonc]": { "editor.defaultFormatter": "biomejs.biome" },
+	"[css]": { "editor.defaultFormatter": "biomejs.biome" },
+	"editor.formatOnSave": true,
+	"editor.codeActionsOnSave": {
+		"source.fixAll.biome": "explicit",
+		"source.organizeImports.biome": "explicit"
+	},
+
+	// TanStack Router auto-generates this file — treat it as read-only
+	"files.readonlyInclude": {
+		"**/routeTree.gen.ts": true,
+		"**/src/paraglide/**": true
+	},
+	"files.watcherExclude": {
+		"**/routeTree.gen.ts": true
+	},
+	"search.exclude": {
+		"**/routeTree.gen.ts": true,
+		"**/src/paraglide/**": true,
+		"**/node_modules": true,
+		"**/.turbo": true,
+		"**/dist": true,
+		"**/.output": true
+	},
+
+	// Tailwind CSS IntelliSense — point to root config for the web app
+	"tailwindCSS.experimental.configFile": {
+		"apps/web/src/**": "apps/web/tailwind.config.ts"
+	},
+
+	// Spell checker — project-specific words
+	"cSpell.words": [
+		"duolingo",
+		"fontsource",
+		"healthcheck",
+		"ielts",
+		"inlang",
+		"isready",
+		"Madani",
+		"orcid",
+		"paraglide",
+		"rabc",
+		"scholarshiphunt",
+		"shadcn"
+	]
+}

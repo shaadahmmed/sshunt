@@ -1,0 +1,35 @@
+{
+	"version": "0.2.0",
+	"configurations": [
+		{
+			// Starts the API with the Node.js inspector enabled.
+			// Open the "Run and Debug" panel and click "API: Debug" to start.
+			"name": "API: Debug",
+			"type": "node",
+			"request": "launch",
+			"runtimeExecutable": "pnpm",
+			"runtimeArgs": [
+				"--filter=api",
+				"exec",
+				"tsx",
+				"--inspect",
+				"watch",
+				"src/server.ts"
+			],
+			"cwd": "${workspaceFolder}",
+			"console": "integratedTerminal",
+			"skipFiles": ["<node_internals>/**", "**/node_modules/**"],
+			"env": { "NODE_ENV": "development" }
+		},
+		{
+			// Attach to an already-running API process.
+			// Start the API manually with: pnpm --filter=api exec tsx --inspect watch src/server.ts
+			"name": "API: Attach",
+			"type": "node",
+			"request": "attach",
+			"port": 9229,
+			"restart": true,
+			"skipFiles": ["<node_internals>/**", "**/node_modules/**"]
+		}
+	]
+}

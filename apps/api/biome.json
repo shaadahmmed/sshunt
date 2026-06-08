@@ -1,0 +1,10 @@
+{
+	"$schema": "https://biomejs.dev/schemas/2.4.13/schema.json",
+	"extends": ["../../biome.json"],
+	"javascript": {
+		"formatter": {
+			"quoteStyle": "single",
+			"indentWidth": 2
+		}
+	}
+}
