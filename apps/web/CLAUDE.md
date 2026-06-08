@@ -2,8 +2,10 @@
 
 A scholarship discovery and application platform. Students discover and apply to scholarships; agencies manage postings and applications; alumni consult students via real-time chat.
 
-Feature docs live in `docs/` — **docs are the source of truth. Existing code may not yet match the plan.**
+Feature docs live in [`docs/features/`](../../docs/features/) at the monorepo root — **docs are the source of truth. Existing code may not yet match the plan.**
 
+- Unified feature docs (API + web combined): [`docs/features/`](../../docs/features/) — one file per domain
+- App-specific architecture docs: [`docs/`](./docs/) — architecture, home, landing, profile
 - Build progress, known bugs, deferred decisions: [`TRACKER.md`](./TRACKER.md) — updated automatically as phases complete
 
 ---
@@ -323,27 +325,6 @@ Client vars must be prefixed `VITE_`. Server vars are not exposed to the browser
 
 ---
 
-## Git Conventions
-
-- Never add a `Co-Authored-By` trailer to commits. Commit messages should contain only the subject line (and body if needed).
-- Never run `git add`, `git commit`, or `git push` automatically after making edits. Stage and commit only when the user explicitly asks.
-
----
-
 ## Versioning
 
-Follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
-
-| Bump    | When                                                                    |
-| ------- | ----------------------------------------------------------------------- |
-| `PATCH` | Bug fixes, style tweaks, config changes — no new user-visible behavior  |
-| `MINOR` | New pages, new features, new integrations — backwards compatible        |
-| `MAJOR` | Breaking route changes, auth overhaul, complete redesigns               |
-
-**Rules for Claude:**
-
-- Update `package.json` version automatically when work warrants a bump.
-- Bump as part of the same commit as the change.
-- When completing a frontend phase, bump `MINOR` (e.g., `0.1.0` after Phase 1).
-- Within a phase, bump `PATCH` for incremental fixes.
-- Never ask the user what version to use — derive it from the change type above.
+See root [`CLAUDE.md`](../../CLAUDE.md) for versioning rules. Web phase completions bump `MINOR` (e.g. `0.1.0` after Phase 1).

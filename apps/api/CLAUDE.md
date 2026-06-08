@@ -2,9 +2,10 @@
 
 A scholarship discovery and application platform. Agencies post scholarships; students discover, match, and apply. External scholarships are scraped automatically. Alumni consult students via real-time chat.
 
-Feature docs live in `docs/` — **docs are the source of truth. Existing code may not yet match the plan.**
+Feature docs live in [`docs/features/`](../../docs/features/) at the monorepo root — **docs are the source of truth. Existing code may not yet match the plan.**
 
-- API surface reference (request/response contracts): [`docs/api/`](./docs/api/) — one file per module
+- Unified feature docs (API + web combined): [`docs/features/`](../../docs/features/) — one file per domain
+- App-specific architecture and DB docs: [`docs/`](./docs/) — architecture, database, recommendations, email templates
 - Build progress, known bugs, deferred decisions: [`TRACKER.md`](./TRACKER.md) — updated automatically as phases complete
 
 ---
@@ -446,10 +447,12 @@ PHASE 8 — Chat (needs alumni + Socket.io)
 
 ## API Documentation
 
-API docs live in two places:
+Implementation-time API docs live in:
 
 - `docs/api/` — one `.md` file per route module, named after the mount prefix
 - `docs/sockets/` — one `.md` file per Socket.io namespace
+
+Feature design docs (API + web contracts, flows, types) live in [`docs/features/`](../../docs/features/) at the monorepo root.
 
 Write implementation docs **after each phase completes**. Docs must reflect what was
 actually built, not the design plan. Update `docs/api/README.md` when adding a new file.
@@ -498,30 +501,9 @@ MD060 (table alignment), and sets MD024 siblings-only. Do not change these rules
 
 ## Versioning
 
-Follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
-
-| Bump | When |
-| ---- | ---- |
-| `PATCH` | Bug fixes, internal refactors, config changes — no new behavior |
-| `MINOR` | New features, new endpoints, new queue workers — backwards compatible |
-| `MAJOR` | Breaking API changes, auth overhaul, schema changes requiring data migration |
-
-**Current version starts at `0.0.1`.** Stays `0.x.x` until the first production-ready release; jump to `1.0.0` when all phases are complete and the API is stable.
-
-**Rules for Claude:**
-
-- Update `package.json` `version` automatically whenever work warrants a bump — do not leave it to the user.
-- Bump as part of the same commit as the change (not a separate commit).
-- When merging a phase branch to `main`, always bump `MINOR` (e.g., `0.1.0` after Phase 1, `0.2.0` after Phase 2, etc.).
-- Within a phase branch, bump `PATCH` for each incremental commit that fixes something.
-- Never ask the user what version to use — derive it from the change type above.
+See root [`CLAUDE.md`](../../CLAUDE.md) for versioning rules. API phase completions bump `MINOR` (e.g. `0.1.0` after Phase 1).
 
 ---
-
-## Git Conventions
-
-- Never add a `Co-Authored-By` trailer to commits. Commit messages should contain only the subject line (and body if needed).
-- Never run `git add`, `git commit`, or `git push` automatically after making edits. Stage and commit only when the user explicitly asks.
 
 ## Code Conventions
 
