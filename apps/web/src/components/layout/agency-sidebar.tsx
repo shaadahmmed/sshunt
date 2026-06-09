@@ -1,6 +1,7 @@
 import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import {
 	BookOpen,
+	BookText,
 	FileText,
 	LayoutDashboard,
 	LogOut,
@@ -9,6 +10,11 @@ import {
 	Settings,
 } from "lucide-react";
 import { motion } from "motion/react";
+import {
+	Avatar,
+	AvatarFallback,
+	AvatarImage,
+} from "#/components/ui/avatar";
 import { authClient } from "#/lib/auth-client";
 import type { AgencyProfile } from "#/lib/types";
 import { cn } from "#/lib/utils";
@@ -44,6 +50,12 @@ const NAV = [
 		to: "/agency/scholarship",
 		icon: FileText,
 		isActive: (p: string) => p.includes("/applications"),
+	},
+	{
+		label: "Blogs",
+		to: "/agency/blogs",
+		icon: BookText,
+		isActive: (p: string) => p.startsWith("/agency/blogs"),
 	},
 	{
 		label: "Messages",
@@ -86,9 +98,15 @@ export function AgencySidebar({ profile }: AgencySidebarProps) {
 		>
 			{/* Agency identity */}
 			<div className="flex flex-col items-center gap-3 px-6 py-8">
-				<div className="flex size-16 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-emerald-700 font-bold text-lg text-white shadow-[0_0_20px_rgba(52,211,153,0.3)]">
-					{initials}
-				</div>
+				<Avatar className="size-16 shadow-[0_0_20px_rgba(52,211,153,0.3)]">
+					<AvatarImage
+						src={profile.image ?? undefined}
+						alt={displayName}
+					/>
+					<AvatarFallback className="bg-linear-to-br from-emerald-500 to-emerald-700 font-bold text-lg text-white">
+						{initials}
+					</AvatarFallback>
+				</Avatar>
 				<p className="max-w-full truncate font-semibold text-sm text-white">
 					{displayName}
 				</p>

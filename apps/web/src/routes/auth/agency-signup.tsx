@@ -203,7 +203,7 @@ function AgencySignupPage() {
 														<field.TextInput
 															label={
 																name === "name"
-																	? "Agency / full name"
+																	? "Admin name"
 																	: "Work email"
 															}
 															autoComplete={name === "name" ? "name" : "email"}

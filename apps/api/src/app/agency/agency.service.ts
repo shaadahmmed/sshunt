@@ -6,6 +6,7 @@ import { member, organization, user } from "@/db/schema/auth";
 import { env } from "@/env";
 import { emailQueue } from "@/lib/queues/email.queue";
 import { notificationQueue } from "@/lib/queues/notification.queue";
+import type { UpdateAgencyProfileType } from "./agency.schema";
 
 export async function listPendingAgencies(page: number, limit: number) {
 	const offset = (page - 1) * limit;
@@ -128,6 +129,84 @@ export async function approveAgency(agencyId: string) {
 	]);
 
 	return agency;
+}
+
+export async function getAgencyProfile(userId: string) {
+	const [row] = await db
+		.select({
+			id: user.id,
+			name: user.name,
+			email: user.email,
+			image: user.image,
+			agencyName: organization.name,
+			agencyDescription: agencies.description,
+			agencyPhone: agencies.phone,
+			agencyAddress: agencies.address,
+			agencyWebsite: agencies.websiteUrl,
+			contactPersonName: agencies.contactPersonName,
+			contactPersonPosition: agencies.contactPersonPosition,
+			agencyRegistrationNumber: agencies.registrationNumber,
+			bio: agencies.bio,
+			foundedYear: agencies.foundedYear,
+			licenseNumber: agencies.licenseNumber,
+			agencyType: agencies.agencyType,
+			status: agencies.status,
+		})
+		.from(user)
+		.innerJoin(member, eq(member.userId, user.id))
+		.innerJoin(organization, eq(organization.id, member.organizationId))
+		.innerJoin(agencies, eq(agencies.orgId, organization.id))
+		.where(eq(user.id, userId));
+
+	if (!row) throw createHttpError(404, "Agency profile not found");
+	return row;
+}
+
+export async function updateAgencyProfile(
+	userId: string,
+	data: UpdateAgencyProfileType,
+) {
+	const [membership] = await db
+		.select({ organizationId: member.organizationId })
+		.from(member)
+		.where(and(eq(member.userId, userId), eq(member.role, "owner")))
+		.limit(1);
+
+	if (!membership) throw createHttpError(403, "Only agency owners can update the profile");
+
+	const { agencyName, ...rest } = data;
+
+	await db.transaction(async (tx) => {
+		if (agencyName !== undefined) {
+			await tx
+				.update(organization)
+				.set({ name: agencyName })
+				.where(eq(organization.id, membership.organizationId));
+		}
+
+		const agencySet: Record<string, unknown> = {};
+		if (rest.agencyDescription !== undefined) agencySet.description = rest.agencyDescription;
+		if (rest.agencyPhone !== undefined) agencySet.phone = rest.agencyPhone;
+		if (rest.agencyAddress !== undefined) agencySet.address = rest.agencyAddress;
+		if (rest.agencyWebsite !== undefined) agencySet.websiteUrl = rest.agencyWebsite;
+		if (rest.contactPersonName !== undefined) agencySet.contactPersonName = rest.contactPersonName;
+		if (rest.contactPersonPosition !== undefined) agencySet.contactPersonPosition = rest.contactPersonPosition;
+		if (rest.agencyRegistrationNumber !== undefined) agencySet.registrationNumber = rest.agencyRegistrationNumber;
+		if (rest.bio !== undefined) agencySet.bio = rest.bio;
+		if (rest.foundedYear !== undefined) agencySet.foundedYear = rest.foundedYear;
+		if (rest.licenseNumber !== undefined) agencySet.licenseNumber = rest.licenseNumber;
+		if (rest.agencyType !== undefined) agencySet.agencyType = rest.agencyType;
+
+		if (Object.keys(agencySet).length > 0) {
+			agencySet.updatedAt = new Date();
+			await tx
+				.update(agencies)
+				.set(agencySet)
+				.where(eq(agencies.orgId, membership.organizationId));
+		}
+	});
+
+	return getAgencyProfile(userId);
 }
 
 export async function rejectAgency(agencyId: string, reason: string) {

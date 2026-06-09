@@ -33,7 +33,7 @@ export function AgencyDetailsStep({
 		try {
 			await onboardingApi.submitAgencyDetails(payload);
 			await onboardingApi.completeAgency();
-			queryClient.invalidateQueries({ queryKey: authKeys.session });
+			queryClient.removeQueries({ queryKey: authKeys.session });
 			queryClient.invalidateQueries({ queryKey: onboardingKeys.all });
 			onComplete();
 		} catch (err) {

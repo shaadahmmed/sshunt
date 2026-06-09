@@ -1,5 +1,27 @@
 import { z } from "zod";
 
+export const UpdateAgencyProfileSchema = z.object({
+	agencyName: z.string().min(1).optional(),
+	agencyDescription: z.string().optional().nullable(),
+	agencyPhone: z.string().optional().nullable(),
+	agencyAddress: z.string().optional().nullable(),
+	agencyWebsite: z.string().url().optional().nullable(),
+	contactPersonName: z.string().optional().nullable(),
+	contactPersonPosition: z.string().optional().nullable(),
+	agencyRegistrationNumber: z.string().optional().nullable(),
+	bio: z.string().optional().nullable(),
+	foundedYear: z.coerce
+		.number()
+		.int()
+		.min(1800)
+		.max(new Date().getFullYear())
+		.optional()
+		.nullable(),
+	licenseNumber: z.string().optional().nullable(),
+	agencyType: z.string().optional().nullable(),
+});
+export type UpdateAgencyProfileType = z.infer<typeof UpdateAgencyProfileSchema>;
+
 export const RejectAgencySchema = z.object({
 	reason: z.string().min(1, "Rejection reason is required"),
 });

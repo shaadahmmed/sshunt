@@ -188,6 +188,8 @@ export interface OnboardingStatus {
 
 // ─── Agency ───────────────────────────────────────────────────────────────────
 
+export type AgencyStatus = "pending" | "approved" | "rejected" | "suspended";
+
 export interface AgencyProfile {
 	id: string;
 	name: string;
@@ -205,6 +207,7 @@ export interface AgencyProfile {
 	foundedYear: number | null;
 	licenseNumber: string | null;
 	agencyType: string | null;
+	status: AgencyStatus;
 }
 
 export type AgencyProfileUpdate = Partial<

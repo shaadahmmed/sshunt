@@ -2,11 +2,33 @@
 
 ## Overview
 
-Agencies are organizations that post scholarships and manage student applications. An agency-admin signs up, completes onboarding (see [onboarding.md](./onboarding.md)), and waits for admin approval before the agency can do anything. Agency-moderators are invited by the agency-admin — they cannot self-register.
+Agencies are organizations that post scholarships, publish blog posts, and manage student applications. An agency-admin signs up, completes onboarding (see [onboarding.md](./onboarding.md)), and waits for admin approval before the agency can do anything. Agency-moderators are invited by the agency-admin — they cannot self-register.
 
 Agency multi-tenancy is handled by the **better-auth Organization plugin**. Every agency is a better-auth `organization`. The `agencies` table extends the org with platform-specific fields.
 
 All agency pages live under `/agency/*` and share a persistent sidebar shell.
+
+---
+
+## Roles & Permissions
+
+Two roles exist within every agency. The **owner** is the person who signed up and completed onboarding. **Moderators** are invited by the owner.
+
+| Capability                          | Owner | Moderator |
+| ----------------------------------- | :---: | :-------: |
+| View dashboard & stats              | ✅    | ✅        |
+| Post / edit / publish scholarships  | ✅    | ✅        |
+| Close / delete scholarships         | ✅    | ❌        |
+| Process applications                | ✅    | ✅        |
+| Create / edit / publish blogs       | ✅    | ✅        |
+| Delete blogs                        | ✅    | ❌        |
+| Edit agency profile                 | ✅    | ❌        |
+| Invite moderators                   | ✅    | ❌        |
+| Remove moderators                   | ✅    | ❌        |
+
+Permissions are enforced on the backend via `requirePermission({ resource: ['action'] })` (better-auth Organization plugin RBAC). The owner maps to the built-in `owner` role; moderators map to a custom `moderator` role with the appropriate permission set.
+
+Blog-specific permissions are documented in detail in [blogs.md](./blogs.md).
 
 ---
 
@@ -22,9 +44,11 @@ All agency pages live under `/agency/*` and share a persistent sidebar shell.
    c. Creates agencies row (status: pending)
    d. Uploads logo → Cloudinary scholarship-hunt/agencies/
    e. Saves verification documents to agency_documents table
-3. Agency status = pending — cannot post scholarships yet
-4. Admin reviews → POST /api/admin/agencies/:id/approve (or /reject)
-5. Agency-admin notified by email + in-app notification
+3. Agency status = pending — cannot post scholarships, blogs, or process applications yet
+4. After onboarding, agency owner lands on /agency/dashboard which shows an "Under Review" screen
+5. Admin reviews → POST /api/admin/agencies/:id/approve (or /reject)
+6. Agency-admin notified by email + in-app notification
+7. On next login / session refresh, dashboard detects approved status and shows the real dashboard
 ```
 
 ### Moderator Invite Flow
@@ -185,12 +209,15 @@ src/app/agency/
 | URL | Component | Purpose |
 | --- | --------- | ------- |
 | *(layout)* | `routes/agency.tsx` | Auth guard, shell, sidebar |
-| `/agency/dashboard` | `DashboardPage` | Stats overview |
+| `/agency/dashboard` | `DashboardPage` | Stats overview (or "Under Review" if pending) |
 | `/agency/profile` | `AgencyProfilePage` | Edit agency profile |
 | `/agency/scholarship` | `AgencyScholarshipsPage` | List all agency scholarships |
 | `/agency/scholarship/create` | `CreateScholarshipPage` | Create a new scholarship |
 | `/agency/scholarship/$id` | `EditScholarshipPage` | Edit existing scholarship |
 | `/agency/scholarship/$id/applications` | `ScholarshipApplicationsPage` | Review applications |
+| `/agency/blogs` | `AgencyBlogsPage` | List agency blog posts (see [blogs.md](./blogs.md)) |
+| `/agency/blogs/create` | `CreateBlogPage` | Write a new blog post |
+| `/agency/blogs/$id/edit` | `EditBlogPage` | Edit an existing blog post |
 | `/agency/messages` | *(see [chat.md](./chat.md))* | Messaging |
 
 ### TypeScript Types
@@ -330,10 +357,13 @@ const initials = profile.agencyName
 | Post Scholarship | `PlusCircle` | `/agency/scholarship/create` |
 | My Scholarships | `BookOpen` | `/agency/scholarship` |
 | Applications | `FileText` | `/agency/scholarship/$id/applications` |
+| Blogs | `BookText` | `/agency/blogs` |
 | Messages | `MessageSquare` | `/agency/messages` |
 | Profile | `Settings` | `/agency/profile` |
 
 Active item: `bg-emerald-500/10 text-emerald-400`. Inactive: `text-white/50 hover:bg-white/5 hover:text-white/80`.
+
+Icons are from `lucide-react`. The `BookText` icon is used for the Blogs nav item — ensure it is imported alongside the other sidebar icons.
 
 #### Active Accent Bar (Motion layoutId)
 
@@ -594,4 +624,6 @@ pending → in_review → approved   (terminal)
 
 1. **No agency profile endpoints.** `GET /api/agency/profile` and `PATCH /api/agency/profile` do not exist. An agency profile sub-module needs to be added before the Profile page can function.
 2. **No dashboard stats endpoint.** `GET /api/scholarships/stats` does not exist. The scholarship service has no stats function. Dashboard counts must be computed client-side from the list response or a dedicated stats endpoint must be added.
-3. **Pending-approval state.** After agency onboarding completes, `status: 'pending'` until admin approves. The `/agency/dashboard` must detect this and render an "Under Review" screen. Because the membership check redirects unapproved users to `/home`, this state currently never renders — it is a known routing gap.
+3. **Pending-approval state routing.** After agency onboarding completes, `status: 'pending'` until admin approves. The `/agency/dashboard` must detect this and render an "Under Review" screen instead of the real dashboard. The layout guard currently redirects unapproved agencies to `/home` rather than letting them land on `/agency/dashboard` — this must be fixed so pending agencies can see their submission status. Fix: remove the approval check from the layout guard; add it inside the dashboard component instead, rendering the "Under Review" screen when `agency.status !== 'approved'`.
+4. **Blog system not implemented.** The blog API module (`src/app/agency-blogs/`, `src/app/blogs/`), Drizzle schema (`blogs` table), and all frontend routes (`/agency/blogs/*`, `/blogs`, `/blogs/$slug`) are pending. Full spec in [blogs.md](./blogs.md).
+5. **Admin module not implemented.** Agency approval/rejection (`POST /api/admin/agencies/:id/approve|reject`) and the full admin panel are pending. Full spec in [admin.md](./admin.md).

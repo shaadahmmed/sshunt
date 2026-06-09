@@ -10,6 +10,11 @@ import {
 } from "lucide-react";
 import { motion } from "motion/react";
 import { NotificationBell } from "#/components/layout/notification-bell";
+import {
+	Avatar,
+	AvatarFallback,
+	AvatarImage,
+} from "#/components/ui/avatar";
 import { authClient } from "#/lib/auth-client";
 import { cn } from "#/lib/utils";
 import { authKeys } from "#/queries/auth";
@@ -87,9 +92,15 @@ export function StudentSidebar() {
 				<div className="absolute top-3 right-3">
 					<NotificationBell />
 				</div>
-				<div className="flex size-16 items-center justify-center rounded-full bg-linear-to-br from-emerald-500 to-emerald-700 font-bold text-lg text-white shadow-[0_0_20px_rgba(52,211,153,0.3)]">
-					{initials}
-				</div>
+				<Avatar className="size-16 shadow-[0_0_20px_rgba(52,211,153,0.3)]">
+					<AvatarImage
+						src={session?.user.image ?? undefined}
+						alt={name}
+					/>
+					<AvatarFallback className="bg-linear-to-br from-emerald-500 to-emerald-700 font-bold text-lg text-white">
+						{initials}
+					</AvatarFallback>
+				</Avatar>
 				<div className="w-full text-center">
 					<p className="truncate font-semibold text-sm text-white">{name}</p>
 					{session?.user.email && (

@@ -1,12 +1,18 @@
 import type { Response } from "express";
 import { sendList, sendSuccess } from "@/helper/response";
 import type { AuthenticatedRequest } from "@/middleware/auth.middleware";
-import { ListQuerySchema, type RejectAgencyInput } from "./agency.schema";
+import {
+	ListQuerySchema,
+	type RejectAgencyInput,
+	type UpdateAgencyProfileType,
+} from "./agency.schema";
 import {
 	approveAgency,
 	getAgencyById,
+	getAgencyProfile,
 	listPendingAgencies,
 	rejectAgency,
+	updateAgencyProfile,
 } from "./agency.service";
 
 export async function listPendingAgenciesHandler(
@@ -40,4 +46,20 @@ export async function rejectAgencyHandler(
 ) {
 	const agency = await rejectAgency(req.params.id, req.body.reason);
 	sendSuccess(res, agency, "Agency rejected");
+}
+
+export async function getAgencyProfileHandler(
+	req: AuthenticatedRequest,
+	res: Response,
+) {
+	const profile = await getAgencyProfile(req.user.id);
+	sendSuccess(res, profile, "Agency profile retrieved");
+}
+
+export async function updateAgencyProfileHandler(
+	req: AuthenticatedRequest<unknown, unknown, UpdateAgencyProfileType>,
+	res: Response,
+) {
+	const profile = await updateAgencyProfile(req.user.id, req.body);
+	sendSuccess(res, profile, "Agency profile updated");
 }

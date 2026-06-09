@@ -11,10 +11,12 @@ export const Route = createFileRoute("/agency")({
 		);
 		const session = result?.data;
 		if (!session) throw redirect({ to: "/auth/login" });
+		// membership() catches errors and returns null — non-agency users get null → redirect
 		const profile = await context.queryClient.ensureQueryData(
 			agencyQueries.membership(),
 		);
 		if (!profile) throw redirect({ to: "/home" as string });
+		// pending/rejected agencies are allowed through — dashboard handles the status screen
 	},
 	loader: ({ context }) =>
 		context.queryClient.ensureQueryData(agencyQueries.profile()),

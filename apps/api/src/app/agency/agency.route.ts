@@ -4,18 +4,20 @@ import { requireApprovedAgency } from "@/middleware/agency.middleware";
 import { requirePermission } from "@/middleware/role.middleware";
 import { validate } from "@/middleware/validate.middleware";
 import {
-	approveAgencyHandler,
-	getAgencyHandler,
-	listPendingAgenciesHandler,
-	rejectAgencyHandler,
-} from "./agency.controller";
-import {
 	getAgencyApplicationController,
 	listAgencyApplicationsController,
 	rejectApplicationController,
 	reviewApplicationStepController,
 } from "./agency-applications.controller";
-import { RejectAgencySchema } from "./agency.schema";
+import {
+	approveAgencyHandler,
+	getAgencyHandler,
+	getAgencyProfileHandler,
+	listPendingAgenciesHandler,
+	rejectAgencyHandler,
+	updateAgencyProfileHandler,
+} from "./agency.controller";
+import { RejectAgencySchema, UpdateAgencyProfileSchema } from "./agency.schema";
 
 const agencyRouter: Router = Router();
 
@@ -49,6 +51,19 @@ agencyRouter.patch(
 	requirePermission({ scholarshipApplication: ["update"] }),
 	requireApprovedAgency as RequestHandler,
 	rejectApplicationController as unknown as RequestHandler,
+);
+
+// ─── Self-service profile (registered before /:id to avoid shadowing) ────────
+
+agencyRouter.get(
+	"/profile",
+	getAgencyProfileHandler as unknown as RequestHandler,
+);
+
+agencyRouter.patch(
+	"/profile",
+	validate(UpdateAgencyProfileSchema),
+	updateAgencyProfileHandler as unknown as RequestHandler,
 );
 
 // ─── Admin / moderator — agency verification ──────────────────────────────────

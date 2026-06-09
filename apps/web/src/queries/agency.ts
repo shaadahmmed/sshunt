@@ -19,12 +19,12 @@ export const agencyApi = {
 	getProfile: (): Promise<AgencyProfile> =>
 		axios
 			.get(`${base}/api/agency/profile`, { withCredentials: true })
-			.then((r) => r.data),
+			.then((r) => r.data.data),
 
 	updateProfile: (data: AgencyProfileUpdate): Promise<AgencyProfile> =>
 		axios
 			.patch(`${base}/api/agency/profile`, data, { withCredentials: true })
-			.then((r) => r.data),
+			.then((r) => r.data.data),
 };
 
 // ─── Query options ────────────────────────────────────────────────────────────
