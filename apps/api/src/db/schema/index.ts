@@ -1,3 +1,4 @@
+export * from './admin-audit-log';
 export * from './agency';
 export * from './agency-applications';
 export * from './agency-scholarship';

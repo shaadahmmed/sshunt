@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AgencyRouteImport } from './routes/agency'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ProtectedRouteImport } from './routes/_protected'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthVerifyEmailRouteImport } from './routes/auth/verify-email'
@@ -21,6 +22,11 @@ import { Route as AuthForgotPasswordRouteImport } from './routes/auth/forgot-pas
 import { Route as AuthAgencySignupRouteImport } from './routes/auth/agency-signup'
 import { Route as AgencyProfileRouteImport } from './routes/agency/profile'
 import { Route as AgencyDashboardRouteImport } from './routes/agency/dashboard'
+import { Route as AdminUsersRouteImport } from './routes/admin/users'
+import { Route as AdminScholarshipsRouteImport } from './routes/admin/scholarships'
+import { Route as AdminDashboardRouteImport } from './routes/admin/dashboard'
+import { Route as AdminAuditLogsRouteImport } from './routes/admin/audit-logs'
+import { Route as AdminAgenciesRouteImport } from './routes/admin/agencies'
 import { Route as ProtectedScholarshipsRouteImport } from './routes/_protected/scholarships'
 import { Route as ProtectedProfileRouteImport } from './routes/_protected/profile'
 import { Route as ProtectedOnboardingRouteImport } from './routes/_protected/onboarding'
@@ -30,12 +36,16 @@ import { Route as ProtectedApplicationsRouteImport } from './routes/_protected/a
 import { Route as ProtectedAlumniRouteImport } from './routes/_protected/alumni'
 import { Route as ProtectedAgencyOnboardingRouteImport } from './routes/_protected/agency-onboarding'
 import { Route as AgencyScholarshipIndexRouteImport } from './routes/agency/scholarship/index'
+import { Route as AdminUsersIndexRouteImport } from './routes/admin/users/index'
+import { Route as AdminAgenciesIndexRouteImport } from './routes/admin/agencies/index'
 import { Route as ProtectedScholarshipsIndexRouteImport } from './routes/_protected/scholarships/index'
 import { Route as ProtectedChatIndexRouteImport } from './routes/_protected/chat/index'
 import { Route as ProtectedApplicationsIndexRouteImport } from './routes/_protected/applications/index'
 import { Route as ProtectedAlumniIndexRouteImport } from './routes/_protected/alumni/index'
 import { Route as AgencyScholarshipCreateRouteImport } from './routes/agency/scholarship/create'
 import { Route as AgencyScholarshipIdRouteImport } from './routes/agency/scholarship/$id'
+import { Route as AdminUsersIdRouteImport } from './routes/admin/users/$id'
+import { Route as AdminAgenciesIdRouteImport } from './routes/admin/agencies/$id'
 import { Route as ProtectedScholarshipsIdRouteImport } from './routes/_protected/scholarships/$id'
 import { Route as ProtectedChatConversationIdRouteImport } from './routes/_protected/chat/$conversationId'
 import { Route as ProtectedApplicationsApplicationIdRouteImport } from './routes/_protected/applications/$applicationId'
@@ -50,6 +60,11 @@ const AuthRoute = AuthRouteImport.update({
 const AgencyRoute = AgencyRouteImport.update({
   id: '/agency',
   path: '/agency',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProtectedRoute = ProtectedRouteImport.update({
@@ -101,6 +116,31 @@ const AgencyDashboardRoute = AgencyDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AgencyRoute,
 } as any)
+const AdminUsersRoute = AdminUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminScholarshipsRoute = AdminScholarshipsRouteImport.update({
+  id: '/scholarships',
+  path: '/scholarships',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminDashboardRoute = AdminDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAuditLogsRoute = AdminAuditLogsRouteImport.update({
+  id: '/audit-logs',
+  path: '/audit-logs',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAgenciesRoute = AdminAgenciesRouteImport.update({
+  id: '/agencies',
+  path: '/agencies',
+  getParentRoute: () => AdminRoute,
+} as any)
 const ProtectedScholarshipsRoute = ProtectedScholarshipsRouteImport.update({
   id: '/scholarships',
   path: '/scholarships',
@@ -147,6 +187,16 @@ const AgencyScholarshipIndexRoute = AgencyScholarshipIndexRouteImport.update({
   path: '/scholarship/',
   getParentRoute: () => AgencyRoute,
 } as any)
+const AdminUsersIndexRoute = AdminUsersIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminUsersRoute,
+} as any)
+const AdminAgenciesIndexRoute = AdminAgenciesIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminAgenciesRoute,
+} as any)
 const ProtectedScholarshipsIndexRoute =
   ProtectedScholarshipsIndexRouteImport.update({
     id: '/',
@@ -179,6 +229,16 @@ const AgencyScholarshipIdRoute = AgencyScholarshipIdRouteImport.update({
   path: '/scholarship/$id',
   getParentRoute: () => AgencyRoute,
 } as any)
+const AdminUsersIdRoute = AdminUsersIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => AdminUsersRoute,
+} as any)
+const AdminAgenciesIdRoute = AdminAgenciesIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => AdminAgenciesRoute,
+} as any)
 const ProtectedScholarshipsIdRoute = ProtectedScholarshipsIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -210,6 +270,7 @@ const AgencyScholarshipIdApplicationsRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
   '/agency': typeof AgencyRouteWithChildren
   '/auth': typeof AuthRouteWithChildren
   '/agency-onboarding': typeof ProtectedAgencyOnboardingRoute
@@ -220,6 +281,11 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof ProtectedOnboardingRoute
   '/profile': typeof ProtectedProfileRoute
   '/scholarships': typeof ProtectedScholarshipsRouteWithChildren
+  '/admin/agencies': typeof AdminAgenciesRouteWithChildren
+  '/admin/audit-logs': typeof AdminAuditLogsRoute
+  '/admin/dashboard': typeof AdminDashboardRoute
+  '/admin/scholarships': typeof AdminScholarshipsRoute
+  '/admin/users': typeof AdminUsersRouteWithChildren
   '/agency/dashboard': typeof AgencyDashboardRoute
   '/agency/profile': typeof AgencyProfileRoute
   '/auth/agency-signup': typeof AuthAgencySignupRoute
@@ -232,23 +298,31 @@ export interface FileRoutesByFullPath {
   '/applications/$applicationId': typeof ProtectedApplicationsApplicationIdRoute
   '/chat/$conversationId': typeof ProtectedChatConversationIdRoute
   '/scholarships/$id': typeof ProtectedScholarshipsIdRoute
+  '/admin/agencies/$id': typeof AdminAgenciesIdRoute
+  '/admin/users/$id': typeof AdminUsersIdRoute
   '/agency/scholarship/$id': typeof AgencyScholarshipIdRoute
   '/agency/scholarship/create': typeof AgencyScholarshipCreateRoute
   '/alumni/': typeof ProtectedAlumniIndexRoute
   '/applications/': typeof ProtectedApplicationsIndexRoute
   '/chat/': typeof ProtectedChatIndexRoute
   '/scholarships/': typeof ProtectedScholarshipsIndexRoute
+  '/admin/agencies/': typeof AdminAgenciesIndexRoute
+  '/admin/users/': typeof AdminUsersIndexRoute
   '/agency/scholarship/': typeof AgencyScholarshipIndexRoute
   '/agency/scholarship/$id/applications': typeof AgencyScholarshipIdApplicationsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
   '/agency': typeof AgencyRouteWithChildren
   '/auth': typeof AuthRouteWithChildren
   '/agency-onboarding': typeof ProtectedAgencyOnboardingRoute
   '/home': typeof ProtectedHomeRoute
   '/onboarding': typeof ProtectedOnboardingRoute
   '/profile': typeof ProtectedProfileRoute
+  '/admin/audit-logs': typeof AdminAuditLogsRoute
+  '/admin/dashboard': typeof AdminDashboardRoute
+  '/admin/scholarships': typeof AdminScholarshipsRoute
   '/agency/dashboard': typeof AgencyDashboardRoute
   '/agency/profile': typeof AgencyProfileRoute
   '/auth/agency-signup': typeof AuthAgencySignupRoute
@@ -261,12 +335,16 @@ export interface FileRoutesByTo {
   '/applications/$applicationId': typeof ProtectedApplicationsApplicationIdRoute
   '/chat/$conversationId': typeof ProtectedChatConversationIdRoute
   '/scholarships/$id': typeof ProtectedScholarshipsIdRoute
+  '/admin/agencies/$id': typeof AdminAgenciesIdRoute
+  '/admin/users/$id': typeof AdminUsersIdRoute
   '/agency/scholarship/$id': typeof AgencyScholarshipIdRoute
   '/agency/scholarship/create': typeof AgencyScholarshipCreateRoute
   '/alumni': typeof ProtectedAlumniIndexRoute
   '/applications': typeof ProtectedApplicationsIndexRoute
   '/chat': typeof ProtectedChatIndexRoute
   '/scholarships': typeof ProtectedScholarshipsIndexRoute
+  '/admin/agencies': typeof AdminAgenciesIndexRoute
+  '/admin/users': typeof AdminUsersIndexRoute
   '/agency/scholarship': typeof AgencyScholarshipIndexRoute
   '/agency/scholarship/$id/applications': typeof AgencyScholarshipIdApplicationsRoute
 }
@@ -274,6 +352,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_protected': typeof ProtectedRouteWithChildren
+  '/admin': typeof AdminRouteWithChildren
   '/agency': typeof AgencyRouteWithChildren
   '/auth': typeof AuthRouteWithChildren
   '/_protected/agency-onboarding': typeof ProtectedAgencyOnboardingRoute
@@ -284,6 +363,11 @@ export interface FileRoutesById {
   '/_protected/onboarding': typeof ProtectedOnboardingRoute
   '/_protected/profile': typeof ProtectedProfileRoute
   '/_protected/scholarships': typeof ProtectedScholarshipsRouteWithChildren
+  '/admin/agencies': typeof AdminAgenciesRouteWithChildren
+  '/admin/audit-logs': typeof AdminAuditLogsRoute
+  '/admin/dashboard': typeof AdminDashboardRoute
+  '/admin/scholarships': typeof AdminScholarshipsRoute
+  '/admin/users': typeof AdminUsersRouteWithChildren
   '/agency/dashboard': typeof AgencyDashboardRoute
   '/agency/profile': typeof AgencyProfileRoute
   '/auth/agency-signup': typeof AuthAgencySignupRoute
@@ -296,12 +380,16 @@ export interface FileRoutesById {
   '/_protected/applications/$applicationId': typeof ProtectedApplicationsApplicationIdRoute
   '/_protected/chat/$conversationId': typeof ProtectedChatConversationIdRoute
   '/_protected/scholarships/$id': typeof ProtectedScholarshipsIdRoute
+  '/admin/agencies/$id': typeof AdminAgenciesIdRoute
+  '/admin/users/$id': typeof AdminUsersIdRoute
   '/agency/scholarship/$id': typeof AgencyScholarshipIdRoute
   '/agency/scholarship/create': typeof AgencyScholarshipCreateRoute
   '/_protected/alumni/': typeof ProtectedAlumniIndexRoute
   '/_protected/applications/': typeof ProtectedApplicationsIndexRoute
   '/_protected/chat/': typeof ProtectedChatIndexRoute
   '/_protected/scholarships/': typeof ProtectedScholarshipsIndexRoute
+  '/admin/agencies/': typeof AdminAgenciesIndexRoute
+  '/admin/users/': typeof AdminUsersIndexRoute
   '/agency/scholarship/': typeof AgencyScholarshipIndexRoute
   '/agency/scholarship/$id_/applications': typeof AgencyScholarshipIdApplicationsRoute
 }
@@ -309,6 +397,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
     | '/agency'
     | '/auth'
     | '/agency-onboarding'
@@ -319,6 +408,11 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/profile'
     | '/scholarships'
+    | '/admin/agencies'
+    | '/admin/audit-logs'
+    | '/admin/dashboard'
+    | '/admin/scholarships'
+    | '/admin/users'
     | '/agency/dashboard'
     | '/agency/profile'
     | '/auth/agency-signup'
@@ -331,23 +425,31 @@ export interface FileRouteTypes {
     | '/applications/$applicationId'
     | '/chat/$conversationId'
     | '/scholarships/$id'
+    | '/admin/agencies/$id'
+    | '/admin/users/$id'
     | '/agency/scholarship/$id'
     | '/agency/scholarship/create'
     | '/alumni/'
     | '/applications/'
     | '/chat/'
     | '/scholarships/'
+    | '/admin/agencies/'
+    | '/admin/users/'
     | '/agency/scholarship/'
     | '/agency/scholarship/$id/applications'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/admin'
     | '/agency'
     | '/auth'
     | '/agency-onboarding'
     | '/home'
     | '/onboarding'
     | '/profile'
+    | '/admin/audit-logs'
+    | '/admin/dashboard'
+    | '/admin/scholarships'
     | '/agency/dashboard'
     | '/agency/profile'
     | '/auth/agency-signup'
@@ -360,18 +462,23 @@ export interface FileRouteTypes {
     | '/applications/$applicationId'
     | '/chat/$conversationId'
     | '/scholarships/$id'
+    | '/admin/agencies/$id'
+    | '/admin/users/$id'
     | '/agency/scholarship/$id'
     | '/agency/scholarship/create'
     | '/alumni'
     | '/applications'
     | '/chat'
     | '/scholarships'
+    | '/admin/agencies'
+    | '/admin/users'
     | '/agency/scholarship'
     | '/agency/scholarship/$id/applications'
   id:
     | '__root__'
     | '/'
     | '/_protected'
+    | '/admin'
     | '/agency'
     | '/auth'
     | '/_protected/agency-onboarding'
@@ -382,6 +489,11 @@ export interface FileRouteTypes {
     | '/_protected/onboarding'
     | '/_protected/profile'
     | '/_protected/scholarships'
+    | '/admin/agencies'
+    | '/admin/audit-logs'
+    | '/admin/dashboard'
+    | '/admin/scholarships'
+    | '/admin/users'
     | '/agency/dashboard'
     | '/agency/profile'
     | '/auth/agency-signup'
@@ -394,12 +506,16 @@ export interface FileRouteTypes {
     | '/_protected/applications/$applicationId'
     | '/_protected/chat/$conversationId'
     | '/_protected/scholarships/$id'
+    | '/admin/agencies/$id'
+    | '/admin/users/$id'
     | '/agency/scholarship/$id'
     | '/agency/scholarship/create'
     | '/_protected/alumni/'
     | '/_protected/applications/'
     | '/_protected/chat/'
     | '/_protected/scholarships/'
+    | '/admin/agencies/'
+    | '/admin/users/'
     | '/agency/scholarship/'
     | '/agency/scholarship/$id_/applications'
   fileRoutesById: FileRoutesById
@@ -407,6 +523,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ProtectedRoute: typeof ProtectedRouteWithChildren
+  AdminRoute: typeof AdminRouteWithChildren
   AgencyRoute: typeof AgencyRouteWithChildren
   AuthRoute: typeof AuthRouteWithChildren
 }
@@ -425,6 +542,13 @@ declare module '@tanstack/react-router' {
       path: '/agency'
       fullPath: '/agency'
       preLoaderRoute: typeof AgencyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_protected': {
@@ -497,6 +621,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AgencyDashboardRouteImport
       parentRoute: typeof AgencyRoute
     }
+    '/admin/users': {
+      id: '/admin/users'
+      path: '/users'
+      fullPath: '/admin/users'
+      preLoaderRoute: typeof AdminUsersRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/scholarships': {
+      id: '/admin/scholarships'
+      path: '/scholarships'
+      fullPath: '/admin/scholarships'
+      preLoaderRoute: typeof AdminScholarshipsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/dashboard': {
+      id: '/admin/dashboard'
+      path: '/dashboard'
+      fullPath: '/admin/dashboard'
+      preLoaderRoute: typeof AdminDashboardRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/audit-logs': {
+      id: '/admin/audit-logs'
+      path: '/audit-logs'
+      fullPath: '/admin/audit-logs'
+      preLoaderRoute: typeof AdminAuditLogsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/agencies': {
+      id: '/admin/agencies'
+      path: '/agencies'
+      fullPath: '/admin/agencies'
+      preLoaderRoute: typeof AdminAgenciesRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/_protected/scholarships': {
       id: '/_protected/scholarships'
       path: '/scholarships'
@@ -560,6 +719,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AgencyScholarshipIndexRouteImport
       parentRoute: typeof AgencyRoute
     }
+    '/admin/users/': {
+      id: '/admin/users/'
+      path: '/'
+      fullPath: '/admin/users/'
+      preLoaderRoute: typeof AdminUsersIndexRouteImport
+      parentRoute: typeof AdminUsersRoute
+    }
+    '/admin/agencies/': {
+      id: '/admin/agencies/'
+      path: '/'
+      fullPath: '/admin/agencies/'
+      preLoaderRoute: typeof AdminAgenciesIndexRouteImport
+      parentRoute: typeof AdminAgenciesRoute
+    }
     '/_protected/scholarships/': {
       id: '/_protected/scholarships/'
       path: '/'
@@ -601,6 +774,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/agency/scholarship/$id'
       preLoaderRoute: typeof AgencyScholarshipIdRouteImport
       parentRoute: typeof AgencyRoute
+    }
+    '/admin/users/$id': {
+      id: '/admin/users/$id'
+      path: '/$id'
+      fullPath: '/admin/users/$id'
+      preLoaderRoute: typeof AdminUsersIdRouteImport
+      parentRoute: typeof AdminUsersRoute
+    }
+    '/admin/agencies/$id': {
+      id: '/admin/agencies/$id'
+      path: '/$id'
+      fullPath: '/admin/agencies/$id'
+      preLoaderRoute: typeof AdminAgenciesIdRouteImport
+      parentRoute: typeof AdminAgenciesRoute
     }
     '/_protected/scholarships/$id': {
       id: '/_protected/scholarships/$id'
@@ -725,6 +912,52 @@ const ProtectedRouteWithChildren = ProtectedRoute._addFileChildren(
   ProtectedRouteChildren,
 )
 
+interface AdminAgenciesRouteChildren {
+  AdminAgenciesIdRoute: typeof AdminAgenciesIdRoute
+  AdminAgenciesIndexRoute: typeof AdminAgenciesIndexRoute
+}
+
+const AdminAgenciesRouteChildren: AdminAgenciesRouteChildren = {
+  AdminAgenciesIdRoute: AdminAgenciesIdRoute,
+  AdminAgenciesIndexRoute: AdminAgenciesIndexRoute,
+}
+
+const AdminAgenciesRouteWithChildren = AdminAgenciesRoute._addFileChildren(
+  AdminAgenciesRouteChildren,
+)
+
+interface AdminUsersRouteChildren {
+  AdminUsersIdRoute: typeof AdminUsersIdRoute
+  AdminUsersIndexRoute: typeof AdminUsersIndexRoute
+}
+
+const AdminUsersRouteChildren: AdminUsersRouteChildren = {
+  AdminUsersIdRoute: AdminUsersIdRoute,
+  AdminUsersIndexRoute: AdminUsersIndexRoute,
+}
+
+const AdminUsersRouteWithChildren = AdminUsersRoute._addFileChildren(
+  AdminUsersRouteChildren,
+)
+
+interface AdminRouteChildren {
+  AdminAgenciesRoute: typeof AdminAgenciesRouteWithChildren
+  AdminAuditLogsRoute: typeof AdminAuditLogsRoute
+  AdminDashboardRoute: typeof AdminDashboardRoute
+  AdminScholarshipsRoute: typeof AdminScholarshipsRoute
+  AdminUsersRoute: typeof AdminUsersRouteWithChildren
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminAgenciesRoute: AdminAgenciesRouteWithChildren,
+  AdminAuditLogsRoute: AdminAuditLogsRoute,
+  AdminDashboardRoute: AdminDashboardRoute,
+  AdminScholarshipsRoute: AdminScholarshipsRoute,
+  AdminUsersRoute: AdminUsersRouteWithChildren,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 interface AgencyRouteChildren {
   AgencyDashboardRoute: typeof AgencyDashboardRoute
   AgencyProfileRoute: typeof AgencyProfileRoute
@@ -769,6 +1002,7 @@ const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ProtectedRoute: ProtectedRouteWithChildren,
+  AdminRoute: AdminRouteWithChildren,
   AgencyRoute: AgencyRouteWithChildren,
   AuthRoute: AuthRouteWithChildren,
 }
