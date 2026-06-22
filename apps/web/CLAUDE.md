@@ -1,6 +1,6 @@
 # Frontend — Scholarship Hunt
 
-A scholarship discovery and application platform. Students discover and apply to scholarships; agencies manage postings and applications; alumni consult students via real-time chat.
+A scholarship discovery and application platform. Students discover and apply to scholarships; agencies manage postings, blogs, and applications; alumni consult students via real-time chat.
 
 Feature docs live in [`docs/features/`](../../docs/features/) at the monorepo root — **docs are the source of truth. Existing code may not yet match the plan.**
 
@@ -57,11 +57,14 @@ src/
 │   ├── __root.tsx           Root layout (ThemeProvider, Toaster, devtools)
 │   ├── index.tsx            Landing page (/)
 │   ├── auth.tsx             Auth layout wrapper
-│   ├── auth/                Auth pages (login, signup, verify, reset, etc.)
+│   ├── auth/                Auth pages (login, signup, verify, reset, forgot-password, etc.)
 │   ├── _protected.tsx       Auth guard layout — redirects unauthenticated users
-│   ├── _protected/          Protected pages (home, onboarding, agency-onboarding)
+│   ├── _protected/          Protected pages (home, onboarding, agency-onboarding, scholarships,
+│   │                        applications, alumni, chat, profile, blogs [to be built])
 │   ├── agency.tsx           Agency dashboard layout wrapper
-│   └── agency/              Agency pages (dashboard, scholarships, applications, etc.)
+│   ├── agency/              Agency pages (dashboard, scholarship, profile, blogs [to be built])
+│   ├── admin.tsx            Admin layout wrapper
+│   └── admin/               Admin pages (dashboard, agencies, users, scholarships, audit-logs)
 ├── components/
 │   ├── ui/                  shadcn/ui primitives — do not edit manually
 │   ├── layout/              Shared layout components (Sidebar, AgencyLayout, etc.)
@@ -88,9 +91,20 @@ messages/                    i18n message files
 └── bn.json                  Bengali strings
 
 queries/                     Modular query files — one per feature domain
-├── scholarship.ts           scholarshipKeys · scholarshipApi · scholarshipQueries
-├── application.ts           applicationKeys · applicationApi · applicationQueries
-└── ...                      (one file per feature)
+├── admin.ts
+├── agency.ts
+├── alumni.ts
+├── application.ts
+├── auth.ts
+├── chat.ts
+├── countries.ts
+├── notification.ts
+├── onboarding.ts
+├── recommendation.ts
+├── scholarship.ts
+├── universities.ts
+├── user.ts
+└── blog.ts                  (to be built)
 ```
 
 ---
@@ -160,7 +174,7 @@ await authClient.signOut()
 await authClient.signIn.social({ provider: 'google', callbackURL: '/home' })
 ```
 
-**Plugins wired on the client:** `usernameClient`, `adminClient`, `organizationClient` (add when org-related features are built).
+**Plugins wired on the client:** `usernameClient`, `adminClient`, `organizationClient`.
 
 **Auth guard** — the `_protected.tsx` layout handles redirect logic. Do not add auth checks inside individual page components.
 

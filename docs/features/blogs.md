@@ -71,7 +71,7 @@ Create a new blog post as a draft.
 | `tags`       | string[] | no       | JSON array of strings, max 10 tags, each ≤ 30 chars |
 
 **Business rules:**
-- `slug` auto-generated: lowercased, spaces → hyphens, non-alphanumeric stripped, `-{nanoid(6)}` suffix for uniqueness.
+- `slug` auto-generated: lowercased, spaces → hyphens, non-alphanumeric stripped, `-{createId().slice(0, 6)}` suffix for uniqueness (`createId` from `@paralleldrive/cuid2`, already installed).
 - `agencyId` set from `req.agency.id`.
 - `authorId` set from `req.user.id`.
 - `status` always `draft` on creation.
@@ -213,7 +213,7 @@ Read a single published blog by slug.
 
 ### RBAC Permissions
 
-Permissions consumed by the blog module. Add these to the `role.middleware.ts` permission map:
+Permissions consumed by the blog module. Add the `blog` resource to `src/lib/rbac.ts` — both to `statements` and to each relevant role in the `roles` object:
 
 | Permission        | Owner | Moderator |
 | ----------------- | ----- | --------- |
@@ -398,7 +398,7 @@ export const blogApi = {
       .then(r => r.data as { data: PublicBlog[]; meta: PaginationMeta }),
   getBySlug: (slug: string) =>
     axios.get(`${base}/api/blogs/${slug}`, { withCredentials: true })
-      .then(r => r.data as PublicBlogDetail),
+      .then(r => r.data as { data: PublicBlogDetail; message: string }),
 
   // Agency management
   agencyList: (filters?: BlogFilters) =>
@@ -406,11 +406,13 @@ export const blogApi = {
       .then(r => r.data as { data: AgencyBlog[]; meta: PaginationMeta }),
   agencyGet: (id: string) =>
     axios.get(`${base}/api/agency/blogs/${id}`, { withCredentials: true })
-      .then(r => r.data as AgencyBlogDetail),
+      .then(r => r.data as { data: AgencyBlogDetail; message: string }),
   agencyCreate: (data: FormData) =>
-    axios.post(`${base}/api/agency/blogs`, data, { withCredentials: true }).then(r => r.data),
+    axios.post(`${base}/api/agency/blogs`, data, { withCredentials: true })
+      .then(r => r.data as { data: AgencyBlogDetail; message: string }),
   agencyUpdate: (id: string, data: FormData) =>
-    axios.put(`${base}/api/agency/blogs/${id}`, data, { withCredentials: true }).then(r => r.data),
+    axios.put(`${base}/api/agency/blogs/${id}`, data, { withCredentials: true })
+      .then(r => r.data as { data: AgencyBlog; message: string }),
   agencyPublish: (id: string) =>
     axios.post(`${base}/api/agency/blogs/${id}/publish`, {}, { withCredentials: true }).then(r => r.data),
   agencyUnpublish: (id: string) =>
@@ -467,7 +469,7 @@ Action buttons by status:
 
 Delete requires an `AlertDialog` confirmation.
 
-**Moderator check:** hide Delete button when the current user is not the org owner. Derive from `session.user.id === agency.ownerId` or from the org membership role returned by the agency query.
+**Moderator check:** hide Delete button when the current user is not the org owner. The `agencies` table has no `ownerId` field — derive ownership from the org membership role. The agency detail query should include `memberRole: "owner" | "moderator"` for the current user; use `memberRole === "owner"` to show or hide Delete.
 
 ---
 
@@ -607,7 +609,7 @@ Layout:
 └──────────────────────────────────────────────────────────────┘
 ```
 
-Render Markdown with a library such as `react-markdown` + `remark-gfm` (GitHub Flavored Markdown). Apply `prose prose-invert prose-emerald` Tailwind Typography classes for readable typeset.
+Render Markdown with `react-markdown` + `remark-gfm` (GitHub Flavored Markdown). **These are not yet installed — run `pnpm --filter=web add react-markdown remark-gfm` before building this page.** `@tailwindcss/typography` is already installed. Apply `prose prose-invert prose-emerald` Tailwind Typography classes for readable typeset.
 
 ---
 

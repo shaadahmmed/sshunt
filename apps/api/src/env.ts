@@ -32,6 +32,9 @@ export const env = createEnv({
 
 		// Scraper trigger secret (used by GitHub Actions)
 		SCRAPER_SECRET: z.string().min(1),
+
+		// REST Countries v5
+		COUNTRY_API_KEY: z.string().min(1),
 	},
 	runtimeEnv: process.env,
 });

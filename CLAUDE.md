@@ -1,6 +1,6 @@
 # Scholarship Hunt — Monorepo
 
-A scholarship discovery and application platform. Agencies post scholarships; students discover, match, and apply. External scholarships are scraped automatically. Alumni consult students via real-time chat.
+A scholarship discovery and application platform. Agencies post scholarships and blogs; students discover, match, and apply. External scholarships are scraped automatically. Alumni consult students via real-time chat.
 
 - Backend lives in `apps/api/` — see [`apps/api/CLAUDE.md`](./apps/api/CLAUDE.md)
 - Frontend lives in `apps/web/` — see [`apps/web/CLAUDE.md`](./apps/web/CLAUDE.md)
@@ -107,7 +107,7 @@ Two Dockerfiles — one per app. Both use multi-stage builds with a non-root `no
 
 ## CI / CD
 
-Two GitHub Actions workflows in `.github/workflows/`:
+Three GitHub Actions workflows in `.github/workflows/`:
 
 **`ci.yml`** — runs on every push and PR to `main`:
 1. Biome lint + format check
@@ -119,6 +119,9 @@ Two GitHub Actions workflows in `.github/workflows/`:
 **`deploy.yml`** — runs on push to `main` after CI passes:
 1. `migrate` job — runs `pnpm --filter=api db:migrate` against production DB
 2. `deploy-frontend` job — deploys web to Cloudflare Workers (`needs: migrate`)
+
+**`scraper.yml`** — runs daily at 00:00 UTC (also manually via `workflow_dispatch`):
+1. POSTs to `/api/scraper/run` to enqueue active scraper sources into BullMQ
 
 Dependabot runs weekly (Monday) to update npm packages and GitHub Actions versions.
 
@@ -147,7 +150,6 @@ Run these at session boundaries — every time, no exceptions.
 | Reviewing a diff or before marking work done                           | `/code-review`       |
 | Touching auth routes, permissions, or env vars                         | `/security-review`   |
 | After implementing a feature (cleanup pass)                            | `/simplify`          |
-| Modifying `.github/workflows/`                                         | `/github-actions`    |
 
 ### Web app (`apps/web/`)
 
@@ -158,7 +160,7 @@ Run these at session boundaries — every time, no exceptions.
 | Building a form                                 | `/tanstack-form`       |
 | Managing client-side state                      | `/tanstack-store`      |
 | Working on SSR or server functions              | `/tanstack-start`      |
-| Building a new page or component UI             | `/ui-ux-pro-max`       |
+| Building a new page or component UI             | `/frontend-design`     |
 | After building any new page or component        | `/imprint`             |
 | Adding animations or transitions                | `/motion-framer`       |
 | Working on auth flows (login, signup, session)  | `/better-auth-best-practices` |
@@ -167,8 +169,9 @@ Run these at session boundaries — every time, no exceptions.
 
 | When                                            | Skill                         |
 | ----------------------------------------------- | ----------------------------- |
-| Configuring or extending better-auth            | `/better-auth-best-practices` |
+| Configuring or extending better-auth            | `/better-auth-best-practices`    |
 | Adding a new auth provider or plugin            | `/auth-skills:create-auth-skill` |
+| Working on file uploads or media storage        | `/cloudinary-docs`               |
 
 ---
 

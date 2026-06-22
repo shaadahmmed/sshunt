@@ -75,7 +75,17 @@ async function cropImage(src: string, px: Area): Promise<Blob> {
 	canvas.height = px.height;
 	const ctx = canvas.getContext("2d");
 	if (!ctx) throw new Error("No 2d context");
-	ctx.drawImage(img, px.x, px.y, px.width, px.height, 0, 0, px.width, px.height);
+	ctx.drawImage(
+		img,
+		px.x,
+		px.y,
+		px.width,
+		px.height,
+		0,
+		0,
+		px.width,
+		px.height,
+	);
 	return new Promise((resolve, reject) =>
 		canvas.toBlob(
 			(b) => (b ? resolve(b) : reject(new Error("Canvas is empty"))),
@@ -162,7 +172,9 @@ function AvatarUpload({
 						<Camera className="size-3 text-white" />
 					</div>
 				</div>
-				<p className="text-muted-foreground text-xs">JPEG, PNG or WebP · max 5 MB</p>
+				<p className="text-muted-foreground text-xs">
+					JPEG, PNG or WebP · max 5 MB
+				</p>
 				<input
 					ref={inputRef}
 					type="file"
@@ -197,9 +209,7 @@ function AvatarUpload({
 								showGrid={false}
 								onCropChange={setCrop}
 								onZoomChange={setZoom}
-								onCropComplete={(_area, areaPixels) =>
-									setCroppedPx(areaPixels)
-								}
+								onCropComplete={(_area, areaPixels) => setCroppedPx(areaPixels)}
 								style={{
 									cropAreaStyle: {
 										border: "2px solid rgb(52 211 153)",
@@ -264,16 +274,24 @@ function AvatarUpload({
 export function ProfileStep({ goForward, goBack, isFirst }: StepProps) {
 	const { data: sessionResult } = useSuspenseQuery(authQueries.session());
 	const user = sessionResult?.data?.user;
-	const { data: statusData } = useSuspenseQuery(onboardingQueries.studentStatus());
+	const { data: statusData } = useSuspenseQuery(
+		onboardingQueries.studentStatus(),
+	);
 	const savedStep = statusData?.currentStep ?? 0;
 	const [dateOpen, setDateOpen] = useState(false);
 	const [hasAvatar, setHasAvatar] = useState(!!user?.image);
 	const { data: countries = [], isPending: countriesLoading } = useQuery(
 		countriesQueries.all(),
 	);
-	const countryNames = useMemo(() => countries.map((c) => c.name.common), [countries]);
+	const countryNames = useMemo(
+		() => countries.map((c) => c.names.common),
+		[countries],
+	);
 	const countryFlagMap = useMemo(
-		() => Object.fromEntries(countries.map((c) => [c.name.common, c.flags])),
+		() =>
+			Object.fromEntries(
+				countries.map((c) => [c.names.common, c.flag.url_png]),
+			),
 		[countries],
 	);
 
@@ -282,7 +300,12 @@ export function ProfileStep({ goForward, goBack, isFirst }: StepProps) {
 			username: user?.username ?? "",
 			bio: statusData?.bio ?? "",
 			dateOfBirth: statusData?.dateOfBirth ?? "",
-			gender: (statusData?.gender ?? "") as "male" | "female" | "other" | "prefer_not_to_say" | "",
+			gender: (statusData?.gender ?? "") as
+				| "male"
+				| "female"
+				| "other"
+				| "prefer_not_to_say"
+				| "",
 			nationality: statusData?.nationality ?? "",
 		},
 		onSubmit: async ({ value }) => {
@@ -328,17 +351,27 @@ export function ProfileStep({ goForward, goBack, isFirst }: StepProps) {
 				})}
 			>
 				{({ username, bio, dateOfBirth, gender, nationality }) => {
-					const liveFields = [username, bio, dateOfBirth, gender, nationality].filter(Boolean).length;
+					const liveFields = [
+						username,
+						bio,
+						dateOfBirth,
+						gender,
+						nationality,
+					].filter(Boolean).length;
 					const liveScore = liveFields + (hasAvatar ? 1 : 0);
 					const liveFraction = liveScore / 6;
 					// Profile counts as fully done if it was already submitted (savedStep >= 1)
 					const profileFraction = savedStep >= 1 ? 1 : liveFraction;
 					const stepsAfterProfile = Math.max(0, savedStep - 1);
-					const overallPct = Math.round(((stepsAfterProfile + profileFraction) / 4) * 100);
+					const overallPct = Math.round(
+						((stepsAfterProfile + profileFraction) / 4) * 100,
+					);
 					return (
 						<div className="space-y-1.5">
 							<div className="flex items-center justify-between text-xs">
-								<span className="text-muted-foreground">Onboarding progress</span>
+								<span className="text-muted-foreground">
+									Onboarding progress
+								</span>
 								<span className="font-semibold text-foreground">
 									{overallPct}%
 								</span>
@@ -438,7 +471,9 @@ export function ProfileStep({ goForward, goBack, isFirst }: StepProps) {
 					name="bio"
 					validators={{
 						onChange: ({ value }) =>
-							value.length > 500 ? "Bio must be under 500 characters" : undefined,
+							value.length > 500
+								? "Bio must be under 500 characters"
+								: undefined,
 					}}
 				>
 					{(field) => (
@@ -486,7 +521,9 @@ export function ProfileStep({ goForward, goBack, isFirst }: StepProps) {
 											)}
 										>
 											<CalendarIcon className="mr-2 size-4" />
-											{selected ? dayjs(selected).format("MMMM D, YYYY") : "Pick a date"}
+											{selected
+												? dayjs(selected).format("MMMM D, YYYY")
+												: "Pick a date"}
 										</Button>
 									</PopoverTrigger>
 									<PopoverContent className="w-auto p-0" align="start">
@@ -495,7 +532,9 @@ export function ProfileStep({ goForward, goBack, isFirst }: StepProps) {
 											captionLayout="dropdown"
 											startMonth={new Date(1950, 0)}
 											endMonth={new Date(new Date().getFullYear() - 13, 11)}
-											defaultMonth={selected ?? new Date(new Date().getFullYear() - 20, 0)}
+											defaultMonth={
+												selected ?? new Date(new Date().getFullYear() - 20, 0)
+											}
 											selected={selected}
 											onSelect={(date) => {
 												field.handleChange(
@@ -503,7 +542,13 @@ export function ProfileStep({ goForward, goBack, isFirst }: StepProps) {
 												);
 												setDateOpen(false);
 											}}
-											disabled={{ after: new Date(new Date().getFullYear() - 13, new Date().getMonth(), new Date().getDate()) }}
+											disabled={{
+												after: new Date(
+													new Date().getFullYear() - 13,
+													new Date().getMonth(),
+													new Date().getDate(),
+												),
+											}}
 										/>
 									</PopoverContent>
 								</Popover>
@@ -570,8 +615,8 @@ export function ProfileStep({ goForward, goBack, isFirst }: StepProps) {
 													<ComboboxItem key={name} value={name}>
 														{flags && (
 															<img
-																src={flags.svg}
-																alt={flags.alt || `Flag of ${name}`}
+																src={flags}
+																alt={`Flag of ${name}`}
 																className="size-4 shrink-0 rounded-sm object-cover"
 															/>
 														)}

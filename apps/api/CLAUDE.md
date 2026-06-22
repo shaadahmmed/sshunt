@@ -1,6 +1,6 @@
 # Backend — Scholarship Hunt
 
-A scholarship discovery and application platform. Agencies post scholarships; students discover, match, and apply. External scholarships are scraped automatically. Alumni consult students via real-time chat.
+A scholarship discovery and application platform. Agencies post scholarships and blogs; students discover, match, and apply. External scholarships are scraped automatically. Alumni consult students via real-time chat.
 
 Feature docs live in [`docs/features/`](../../docs/features/) at the monorepo root — **docs are the source of truth. Existing code may not yet match the plan.**
 
@@ -62,13 +62,20 @@ pnpm email          # preview React Email templates → http://localhost:3001
 ```text
 src/
 ├── app/                    Feature modules (one folder per domain)
+│   ├── admin/              Platform admin (stats, agencies, users, audit logs)
 │   ├── agency/
-│   ├── onboarding/         Student onboarding
 │   ├── agency-onboarding/  Agency onboarding (separate flow)
-│   ├── scholarship/
+│   ├── agency-blogs/       Blog authoring for agencies (to be built)
+│   ├── alumni/             Alumni directory and profile
 │   ├── applications/
-│   ├── notifications/
+│   ├── blogs/              Public blog discovery for students (to be built)
 │   ├── chat/
+│   ├── onboarding/         Student onboarding
+│   ├── recommendations/    Scholarship recommendation engine
+│   ├── scholarship/
+│   ├── scraper/            Scraper source management and trigger
+│   ├── team/               Agency moderator management
+│   ├── upload/             Generic file upload endpoint
 │   └── user/
 ├── db/
 │   ├── index.ts            Drizzle client (pg Pool)
@@ -110,16 +117,24 @@ src/
 
 > Routes are **not final** — full route design is in `docs/`. This table is a rough map only.
 
-| Prefix                   | Module                                           |
-| ------------------------ | ------------------------------------------------ |
-| `/api/auth/*`            | better-auth (handled directly, not a router)     |
-| `/api/user`              | User profile and onboarding                      |
-| `/api/agency`            | Agency management                                |
-| `/api/scholarships`      | Scholarship CRUD, browse, apply                  |
-| `/api/applications`      | Application tracking and step management         |
-| `/api/notifications`     | In-app notifications                             |
-| `/api/chat`              | Chat conversations and messages                  |
-| `/api/health`            | Health check                                     |
+| Prefix                   | Module                                                   |
+| ------------------------ | -------------------------------------------------------- |
+| `/api/auth/*`            | better-auth (handled directly, not a router)             |
+| `/api/health`            | Health check                                             |
+| `/api/onboarding`        | Student onboarding (personal info, education, GPA)       |
+| `/api/agency-onboarding` | Agency onboarding (profile, docs upload)                 |
+| `/api/agency`            | Agency management                                        |
+| `/api/team`              | Agency moderator management                              |
+| `/api/scholarships`      | Scholarship CRUD, browse, apply                          |
+| `/api/applications`      | Application tracking and step management                 |
+| `/api/recommendations`   | Scholarship recommendations for the current user         |
+| `/api/alumni`            | Alumni directory and profile                             |
+| `/api/chat`              | Chat conversations and messages                          |
+| `/api/scraper`           | Scraper source management and manual trigger             |
+| `/api/user`              | User profile                                             |
+| `/api/admin`             | Platform admin — stats, agencies, users, audit logs      |
+| `/api/agency/blogs`      | Blog authoring for agencies (to be built)                |
+| `/api/blogs`             | Public blog discovery for students (to be built)         |
 
 > `/api/scholarship` (singular) is a leftover duplicate — do not add routes to it. Merge into `/api/scholarships` when touching that code.
 
@@ -160,17 +175,18 @@ Agencies are modelled as better-auth **Organizations**. This gives us member man
 | `user`              | Student — browses and applies to scholarships | Active                   |
 | `agency-admin`      | Org owner — full control of their agency      | Active                   |
 | `agency-moderator`  | Org member — limited agency control           | Active                   |
-| `admin`             | Full system access                            | Planned, not yet built   |
+| `admin`             | Full system access                            | Active                   |
 
 ### Permissions (WIP — moderator boundary to be finalized in docs)
 
-| Resource               | user           | agency-moderator         | agency-admin                                   | admin                    |
-| ---------------------- | -------------- | ------------------------ | ---------------------------------------------- | ------------------------ |
-| scholarship            | read           | create · read · update   | create · read · update · delete · publish      | all                      |
-| scholarshipApplication | create · read  | read · update            | read · update                                  | all                      |
-| agency                 | —              | read                     | read · update                                  | read · update · verify   |
-| team (agency members)  | —              | —                        | invite · remove                                | all                      |
-| user                   | —              | —                        | —                                              | read · update · ban      |
+| Resource               | user           | agency-moderator                      | agency-admin                                   | admin                    |
+| ---------------------- | -------------- | ------------------------------------- | ---------------------------------------------- | ------------------------ |
+| scholarship            | read           | create · read · update                | create · read · update · delete · publish      | all                      |
+| scholarshipApplication | create · read  | read · update                         | read · update                                  | all                      |
+| agency                 | —              | read                                  | read · update                                  | read · update · verify   |
+| team (agency members)  | —              | —                                     | invite · remove                                | all                      |
+| user                   | —              | —                                     | —                                              | read · update · ban      |
+| blog                   | read           | create · read · update                | create · read · update · delete · publish      | all                      |
 
 ### Middleware usage
 
@@ -233,6 +249,7 @@ All uploads go through Multer → Cloudinary. Organize files by purpose using Cl
 | `scholarship-hunt/scholarships/`| Scholarship cover images/assets  |
 | `scholarship-hunt/applications/`| Documents submitted per app step |
 | `scholarship-hunt/chat/`        | Files shared in alumni chat      |
+| `scholarship-hunt/blogs/`       | Blog cover images                |
 
 ---
 

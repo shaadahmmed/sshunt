@@ -1,9 +1,17 @@
 import { queryOptions } from "@tanstack/react-query";
 import axios from "axios";
+import { env } from "#/env";
+
+type CountriesResponse = {
+	objects: Country[];
+};
 
 export type Country = {
-	name: { common: string };
-	flags: { svg: string; png: string; alt: string };
+	names: { common: string };
+	flag: { url_png: string };
+	_meta: {
+		lastUpdateTimestamp: string;
+	};
 };
 
 export const countriesKeys = {
@@ -13,14 +21,10 @@ export const countriesKeys = {
 export const countriesApi = {
 	getAll: (): Promise<Country[]> =>
 		axios
-			.get<Country[]>(
-				"https://restcountries.com/v3.1/all?fields=name,flags",
-			)
-			.then((r) =>
-				r.data.sort((a, b) =>
-					a.name.common.localeCompare(b.name.common),
-				),
-			),
+			.get<CountriesResponse>(`${env.VITE_APP_BASE_URL}/api/countries`, {
+				withCredentials: true,
+			})
+			.then((r) => r.data.objects),
 };
 
 export const countriesQueries = {

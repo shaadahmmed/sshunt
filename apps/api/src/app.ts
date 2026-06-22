@@ -9,6 +9,7 @@ import agencyOnboardingRouter from './app/agency-onboarding/agency-onboarding.ro
 import alumniRouter from './app/alumni/alumni.route';
 import applicationsRouter from './app/applications/applications.route';
 import chatRouter from './app/chat/chat.route';
+import countriesRouter from './app/countries/countries.route';
 import onboardingRouter from './app/onboarding/onboarding.route';
 import recommendationsRouter from './app/recommendations/recommendations.route';
 import scholarshipRouter from './app/scholarship/scholarship.route';
@@ -47,6 +48,7 @@ app.use('/api/applications', applicationsRouter);
 app.use('/api/recommendations', recommendationsRouter);
 app.use('/api/alumni', alumniRouter);
 app.use('/api/chat', chatRouter);
+app.use('/api/countries', countriesRouter);
 app.use('/api/scraper', scraperRouter);
 app.use('/api/user', userRouter);
 app.use('/api/admin', adminRouter);

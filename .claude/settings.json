@@ -1,0 +1,14 @@
+{
+  "enabledPlugins": {
+    "frontend-design@claude-plugins-official": true,
+    "code-review@claude-plugins-official": true,
+    "github@claude-plugins-official": true,
+    "claude-md-management@claude-plugins-official": true,
+    "typescript-lsp@claude-plugins-official": true,
+    "claude-code-setup@claude-plugins-official": true,
+    "cloudinary@claude-plugins-official": true,
+    "motion-framer@claude-design-skillstack": true,
+    "auth-skills@better-auth-agent-skills": true,
+    "tanstack-all@tanstack-skills": true
+  }
+}
