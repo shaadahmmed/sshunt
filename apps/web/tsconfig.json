@@ -1,0 +1,19 @@
+{
+	"extends": "@scholarship-hunt/tsconfig/bundler.json",
+	"include": ["**/*.ts", "**/*.tsx"],
+	"compilerOptions": {
+		"paths": {
+			"#/*": ["./src/*"],
+			"@/*": ["./src/*"]
+		},
+		"types": ["vite/client"],
+		"allowImportingTsExtensions": true,
+		"verbatimModuleSyntax": true,
+		"noUnusedLocals": true,
+		"noUnusedParameters": true,
+		"noFallthroughCasesInSwitch": true,
+		"noUncheckedSideEffectImports": true,
+		"declaration": false,
+		"declarationMap": false
+	}
+}

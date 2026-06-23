@@ -1,0 +1,33 @@
+{
+	"name": "@scholarship-hunt/api",
+	"version": "0.0.1",
+	"private": true,
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts",
+		"./router": "./src/routers/index.ts"
+	},
+	"scripts": {
+		"dev": "tsx watch src/index.ts",
+		"build": "tsc",
+		"typecheck": "tsc --noEmit",
+		"db:migrate": "prisma migrate dev",
+		"db:push": "prisma db push",
+		"db:generate": "prisma generate",
+		"db:studio": "prisma studio"
+	},
+	"dependencies": {
+		"@scholarship-hunt/shared": "workspace:*",
+		"@trpc/server": "*",
+		"express": "*",
+		"zod": "*",
+		"@prisma/client": "*"
+	},
+	"devDependencies": {
+		"@scholarship-hunt/tsconfig": "workspace:*",
+		"@types/express": "*",
+		"prisma": "*",
+		"tsx": "*",
+		"typescript": "*"
+	}
+}

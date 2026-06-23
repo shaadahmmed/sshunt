@@ -1,0 +1,27 @@
+{
+	"name": "scholarship-hunt",
+	"version": "0.0.1",
+	"private": true,
+	"packageManager": "pnpm@10.33.2",
+	"scripts": {
+		"dev": "turbo dev",
+		"build": "turbo build",
+		"check": "biome check .",
+		"format": "biome format --write .",
+		"typecheck": "turbo typecheck",
+		"docker:up": "docker compose up -d",
+		"docker:down": "docker compose down"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "*",
+		"turbo": "*"
+	},
+	"pnpm": {
+		"onlyBuiltDependencies": [
+			"@prisma/engines",
+			"esbuild",
+			"lightningcss",
+			"prisma"
+		]
+	}
+}

@@ -1,0 +1,15 @@
+{
+	"name": "@scholarship-hunt/shared",
+	"version": "0.0.1",
+	"private": true,
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"dependencies": {
+		"zod": "*"
+	},
+	"devDependencies": {
+		"@scholarship-hunt/tsconfig": "workspace:*",
+		"typescript": "*"
+	}
+}

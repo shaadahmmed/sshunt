@@ -1,0 +1,5 @@
+{
+	"extends": "@scholarship-hunt/tsconfig/bundler.json",
+	"compilerOptions": { "rootDir": "src" },
+	"include": ["src/**/*"]
+}
